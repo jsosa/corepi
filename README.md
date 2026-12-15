@@ -1,6 +1,6 @@
 # corepi
 
-Experimental offline Bitcoin Core signing appliance targeting Raspberry Pi Zero v1.3 (ARMv6, 512 MB RAM, no wireless hardware). **Development only. Regtest/test wallets only. Do not use real funds.** No firmware or hardware-validated signer exists. See TASKS.md for evidence and blockers.
+Experimental offline Bitcoin Core signing appliance targeting Raspberry Pi Zero v1.3 (ARMv6, 512 MB RAM, no wireless hardware). **Development only. Regtest/test wallets only. Do not use real funds.** The [physical boot test](tests/hardware/cp04-pi-zero-2026-12-15.md) passed with wallets disabled. Signing on hardware remains untested. See TASKS.md for evidence and blockers.
 
 ## Goal
 Run unmodified upstream Bitcoin Core (`bitcoind`) in a minimal RAM-resident Linux environment. Use its native wallet encryption, key derivation, transaction handling and libsecp256k1 signing. A thin local RPC frontend handles user interaction, not cryptography. No BIP39 implementation, embit, libwally, libngu or Bouncy Castle in the signing stack.
