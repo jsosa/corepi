@@ -1,0 +1,39 @@
+"""Create a deterministic newc archive without root, including /dev/console."""
+import gzip
+import hashlib
+from pathlib import Path
+import stat
+
+archive = bytearray()
+
+
+def entry(name, mode, data=b"", major=0, minor=0):
+    name = name.encode() + b"\0"
+    fields = (len(archive) + 1, mode, 0, 0, 1, 0, len(data), 0, 0,
+              major, minor, len(name), 0)
+    archive.extend(b"070701" + b"".join(b"%08x" % n for n in fields) + name)
+    archive.extend(bytes(-len(archive) % 4))
+    archive.extend(data)
+    archive.extend(bytes(-len(archive) % 4))
+
+
+def pack():
+    sdk = Path("sdk/arm-buildroot-linux-gnueabihf/sysroot")
+    for folder in ("proc", "dev", "lib", "run", "tmp"):
+        entry(folder, stat.S_IFDIR | 0o755)
+    entry("dev/console", stat.S_IFCHR | 0o600, major=5, minor=1)
+    for name in ("init", "bitcoind", "bitcoin-cli"):
+        entry(name, stat.S_IFREG | 0o755, (Path("programs") / name).read_bytes())
+    for name in ("ld-linux-armhf.so.3", "libatomic.so.1", "libc.so.6",
+                 "libgcc_s.so.1", "libm.so.6", "libstdc++.so.6"):
+        folder = "usr/lib" if name == "libstdc++.so.6" else "lib"
+        entry("lib/" + name, stat.S_IFREG | 0o755, (sdk / folder / name).read_bytes())
+    entry("TRAILER!!!", 0)
+    Path("boot").mkdir(exist_ok=True)
+    with gzip.GzipFile("boot/probe.gz", "wb", mtime=0) as f:
+        f.write(archive)
+    print("Uncompressed newc SHA256", hashlib.sha256(archive).hexdigest())
+
+
+if __name__ == "__main__":
+    pack()
