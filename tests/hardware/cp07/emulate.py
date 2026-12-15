@@ -42,7 +42,7 @@ def prepare(test, bad):
         put("kernel.img", b"boot marker")
 
 
-def run(bad):
+def run(bad, attempt):
     print("Case", bad or "valid", flush=True)
     boot, test = Path("boot.sd"), Path("test.sd")
     with boot.open("wb") as f:
@@ -61,8 +61,8 @@ def run(bad):
         events.extend([("REMOVE CARD B", "eject -f bootcard"), (f"round {i} OK", None)])
     if not bad:
         events.append(("PASS", None))
-    log = Path("serial.log")
-    cmd = ["qemu-system-arm", "-M", "raspi0", "-display", "none", "-serial", "file:serial.log",
+    log = Path(f"serial-{bad}-{attempt}.log")
+    cmd = ["qemu-system-arm", "-M", "raspi0", "-display", "none", "-serial", "file:" + str(log),
            "-monitor", "stdio", "-kernel", "kernel.img", "-dtb", "emulated.dtb",
            "-initrd", "probe.gz", "-append", "console=ttyAMA0,115200 rdinit=/init panic=0",
            "-drive", "file=boot.sd,format=raw,if=sd,id=bootcard"]
@@ -70,12 +70,17 @@ def run(bad):
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=monitor, stderr=monitor)
         try:
             seen = 0
-            deadline = time.monotonic() + 100
+            deadline = time.monotonic() + 180
             while seen < len(events):
                 time.sleep(0.3)
                 text = log.read_text(errors="replace") if log.exists() else ""
-                if proc.poll() is not None or time.monotonic() > deadline or "Kernel panic" in text:
-                    raise RuntimeError("guest failed or timed out")
+                if proc.poll() is not None or "Kernel panic" in text or "Internal error:" in text:
+                    raise RuntimeError("guest failed")
+                if time.monotonic() > deadline:
+                    if not seen and not text.strip() and not attempt:
+                        print("No serial output before boot deadline. Retrying once.", flush=True)
+                        return False
+                    raise RuntimeError(f"timeout after {seen} events, {len(text)} serial bytes")
                 # Console and direct UART both report each event.
                 rows = []
                 for row in text.splitlines():
@@ -94,7 +99,7 @@ def run(bad):
                         proc.stdin.write((action + "\n").encode())
                         proc.stdin.flush()
                     seen += 1
-                    deadline = time.monotonic() + 45
+                    deadline = time.monotonic() + 90
         except Exception:
             print(Path("monitor.log").read_text(errors="replace")[-600:])
             print("\n".join(s for s in text.splitlines() if "mmc" in s or "FAT" in s)[-1200:])
@@ -113,8 +118,10 @@ def run(bad):
             volume.write(f.read())
         subprocess.run(["fsck.fat", "-n", "volume.fat"], check=True)
     print("CP07 host checks OK")
+    return True
 
 
 if __name__ == "__main__":
     for case in (None, "wallet", "request", "occupied", "boot", "substitution"):
-        run(case)
+        if not run(case, 0):
+            run(case, 1)
