@@ -1,6 +1,7 @@
 # CP-07 shared-card transport — 2026-12-15
 
-[Hardware test](../cp07-shared.md) pending. The [earlier physical pass](../../tests/hardware/cp07-pi-zero-2026-12-15.md)
+Historical build `6ac060b`. The [physical run failed](../../tests/hardware/cp07-shared-failure.md).
+The [file-based test](m2-cp07-files.md) replaces this procedure. The [earlier physical pass](../../tests/hardware/cp07-pi-zero-2026-12-15.md)
 covered read-only media only. The new exercise uses a dummy wallet file,
 a synthetic request and a public receipt. Core runs regtest with wallets
 disabled. No signature or wallet restore is claimed.

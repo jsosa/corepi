@@ -8,8 +8,8 @@ Run unmodified upstream Bitcoin Core (`bitcoind`) in a minimal RAM-resident Linu
 ## Proposed workflow
 1. Create and encrypt a descriptor wallet on an independent offline Bitcoin Core installation; back it up with native wallet tools.
 2. Boot the Pi using a verified OS card. Once all dependencies are in RAM and the card is unmounted, remove it.
-3. Insert shared Card B. Import the encrypted wallet backup from its read-only wallet partition and the unsigned PSBT from its transaction partition into RAM. Unmount and remove B.
-4. Review inputs, outputs, ownership, change, fees and sighash policy before unlocking or signing. Relock and unload the wallet. Revalidate B before exporting only the approved signed PSBT to the transaction partition. Sync, close, verify and shut down.
+3. Copy wallet.dat and input.psbt to a single FAT32 volume on Card B. Mount B read-only on the Pi and import the encrypted backup and unsigned PSBT into RAM. Unmount and remove B.
+4. Review inputs, outputs, ownership, change, fees and sighash policy before unlocking or signing. Relock and unload the wallet. Revalidate B before exporting only the approved signed PSBT as a new file. Sync, close, verify and shut down.
 
 This is the target workflow. The [shared-card transport test](docs/cp07-shared.md) uses public dummy files only. An online computer can copy or replace the encrypted wallet on B. Keep an independent offline backup and read the [security trade-off](docs/decisions/0003-shared-card.md).
 
