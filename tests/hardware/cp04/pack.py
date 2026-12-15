@@ -20,12 +20,17 @@ def entry(name, mode, data=b"", major=0, minor=0):
 
 def pack():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--cp06", action="store_true")
+    task = parser.add_mutually_exclusive_group()
+    task.add_argument("--cp06", action="store_true")
+    task.add_argument("--cp07", action="store_true")
     args = parser.parse_args()
     sdk = Path("sdk/arm-buildroot-linux-gnueabihf/sysroot")
     for folder in ("proc", "dev", "lib", "run", "tmp"):
         entry(folder, stat.S_IFDIR | 0o755)
-    if args.cp06:
+    if args.cp07:
+        entry("media", stat.S_IFDIR | 0o700)
+        entry("expected", stat.S_IFREG | 0o400, Path("dummy.bin").read_bytes())
+    if args.cp06 or args.cp07:
         entry("sys", stat.S_IFDIR | 0o755)
         for name in ("nls_iso8859-1.ko", "nls_utf8.ko"):
             entry("lib/" + name, stat.S_IFREG | 0o444, (Path("modules") / name).read_bytes())
