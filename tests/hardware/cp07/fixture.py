@@ -1,36 +1,54 @@
-"""Build a public dummy file and a disposable FAT16 test image, never a device."""
+"""Disposable CP-07 image. Only create new regular files in the build directory."""
 from pathlib import Path
 import hashlib
 import struct
 
+SECTOR = 512
+SIZE = 16384
+START = (2048, 2048 + SIZE)
+DATA = 161
+OUTPUT = (START[1] + DATA + 1) * SECTOR
+RECEIPT = b"COREPI CP07 TEST RECEIPT ONLY\n".ljust(SECTOR, b"\0")
+REQUEST = b"COREPI CP07 TEST REQUEST ONLY\n".ljust(SECTOR, b"\0")
+
+
+def volume(image, index, label, files):
+    first = START[index]
+    # Non-automount data type. The probe explicitly mounts FAT16 read-only.
+    struct.pack_into("<B3sB3sII", image, 446 + 16 * index, 0, bytes(3), 0xda,
+                     b"\xfe\xff\xff", first, SIZE)
+    v = memoryview(image)[first * SECTOR:(first + SIZE) * SECTOR]
+    struct.pack_into("<3s8sHBHBHHBHHHII", v, 0, b"\xeb\x3c\x90", b"COREPI07",
+                     SECTOR, 1, 1, 2, 512, SIZE, 0xf8, 64, 32, 64, first, 0)
+    struct.pack_into("<BBBI11s8s", v, 36, 128, 0, 41, 7007 + index, label, b"FAT16   ")
+    v[510:512] = b"\x55\xaa"
+    root = 129 * SECTOR
+    struct.pack_into("<11sB", v, root, label, 8)
+    chain = [0xfff8, 0xffff]
+    for i, (name, attr, content) in enumerate(files, 1):
+        cluster = len(chain)
+        assert len(content) and len(content) % SECTOR == 0
+        chain.extend(range(cluster + 1, cluster + len(content) // SECTOR))
+        chain.append(0xffff)
+        struct.pack_into("<11sB14xHI", v, root + 32 * i, name, attr, cluster, len(content))
+        offset = (DATA + cluster - 2) * SECTOR
+        v[offset:offset + len(content)] = content
+    for start in (1, 65):
+        struct.pack_into(f"<{len(chain)}H", v, start * SECTOR, *chain)
+
 
 def build():
-    # One 8 MiB partition at 1 MiB, 512-byte clusters, 2 FATs and 512 root entries.
-    first, sectors, fat = 2048, 16384, 64
-    image = bytearray((first + sectors) * 512)
-    struct.pack_into("<B3sB3sII", image, 446, 0, bytes(3), 6, b"\xfe\xff\xff", first, sectors)
+    image = bytearray((START[1] + SIZE) * SECTOR)
     image[510:512] = b"\x55\xaa"
-    volume = memoryview(image)[first * 512:]
-    struct.pack_into("<3s8sHBHBHHBHHHII", volume, 0, b"\xeb\x3c\x90", b"COREPI07",
-                     512, 1, 1, 2, 512, sectors, 0xf8, fat, 32, 64, first, 0)
-    label = b"CP07TEST   "
-    struct.pack_into("<BBBI11s8s", volume, 36, 128, 0, 41, 7007, label, b"FAT16   ")
-    volume[510:512] = b"\x55\xaa"
-    dummy = b"COREPI CP07 PUBLIC DUMMY ONLY\n".ljust(512, b".") + bytes(range(256)) * 254
-    clusters = len(dummy) // 512
-    for start in (1, 1 + fat):
-        chain = [0xfff8, 0xffff, *range(3, clusters + 2), 0xffff]
-        struct.pack_into(f"<{len(chain)}H", volume, start * 512, *chain)
-    root = (1 + 2 * fat) * 512
-    struct.pack_into("<11sB", volume, root, label, 8)
-    struct.pack_into("<11sB14xHI", volume, root + 32, b"DUMMY   BIN", 1, 2, len(dummy))
-    data = root + 512 * 32
-    volume[data:data + len(dummy)] = dummy
+    dummy = b"COREPI CP07 PUBLIC DUMMY ONLY\n".ljust(SECTOR, b".") + bytes(range(256)) * 254
+    volume(image, 0, b"CP07WALLET ", [(b"DUMMY   BIN", 1, dummy)])
+    volume(image, 1, b"CP07TX     ", [(b"REQUEST BIN", 1, REQUEST),
+                                       (b"RESULT  BIN", 32, bytes(SECTOR))])
     return dummy, image
 
 
 if __name__ == "__main__":
-    for name, content in zip(("dummy.bin", "cp07-wallet-test.img"), build()):
-        with Path(name).open("xb") as out:
-            out.write(content)
-        print(hashlib.sha256(content).hexdigest(), name)
+    _, image = build()
+    with Path("cp07-shared.img").open("xb") as out:
+        out.write(image)
+    print(hashlib.sha256(image).hexdigest(), "cp07-shared.img")

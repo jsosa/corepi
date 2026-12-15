@@ -1,5 +1,6 @@
 """Exercise the real PID 1 with QEMU media changes and byte-level readback."""
 import hashlib
+from fixture import OUTPUT, RECEIPT, START
 from pathlib import Path
 import subprocess
 import time
@@ -11,23 +12,26 @@ def digest(path):
 
 
 def run(bad):
+    print("Case", bad or "valid", flush=True)
     boot, test = Path("boot.sd"), Path("test.sd")
     with boot.open("wb") as f:
         f.truncate(128 << 20)
-    data = bytearray(Path("../cp07-wallet-test.img").read_bytes())
-    if bad:
-        data[2209 * 512] ^= 1
+    data = bytearray(Path("../cp07-shared.img").read_bytes())
+    if bad == "wallet":
+        data[(START[0] + 161) * 512] ^= 1
+    if bad == "occupied":
+        data[OUTPUT] = 1
     with test.open("wb") as f:
         f.write(data)
         f.truncate(128 << 20)
-    before = [digest(boot), digest(test)]
+    before = digest(boot)
     events = [("REMOVE BOOT SD", "eject -f bootcard")]
-    for i in (1, 2):
-        events.append(("INSERT TEST SD", "change bootcard test.sd raw"))
-        if bad:
-            events.append(("FAIL dummy bytes", None))
+    for i in (1, 2, 3):
+        events.append(("INSERT SHARED B", "change bootcard test.sd raw"))
+        if bad and (i == 2 if bad == "substitution" else i == 1):
+            events.append(("FAIL image bytes", None))
             break
-        events.extend([("REMOVE TEST SD", "eject -f bootcard"), (f"round {i} OK", None)])
+        events.extend([("REMOVE SHARED B", "eject -f bootcard"), (f"round {i} OK", None)])
     if not bad:
         events.append(("PASS", None))
     log = Path("serial.log")
@@ -56,6 +60,13 @@ def run(bad):
                     expected, action = events[seen]
                     if row != "CP07 " + expected:
                         raise RuntimeError("expected " + expected)
+                    if row == "CP07 round 1 OK" and bad == "substitution":
+                        # With the card ejected, change a byte of the B2 FAT.
+                        offset = (START[1] + 1) * 512
+                        data[offset] ^= 1
+                        with test.open("r+b") as f:
+                            f.seek(offset)
+                            f.write(data[offset:offset + 1])
                     if action:
                         proc.stdin.write((action + "\n").encode())
                         proc.stdin.flush()
@@ -68,10 +79,13 @@ def run(bad):
         finally:
             proc.terminate()
             proc.wait(timeout=10)
-    if before != [digest(boot), digest(test)]:
-        raise RuntimeError("card changed")
-    print("Both media hashes unchanged")
+    if not bad:
+        data[OUTPUT:OUTPUT + 512] = RECEIPT
+    data.extend(bytes((128 << 20) - len(data)))
+    if before != digest(boot) or hashlib.sha256(data).digest() != digest(test):
+        raise RuntimeError("unexpected change on card")
+    print("PASS both whole-card hashes match expected contents")
 
 
-run(False)
-run(True)
+for case in (None, "wallet", "occupied", "substitution"):
+    run(case)
