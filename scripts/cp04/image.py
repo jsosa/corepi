@@ -1,4 +1,5 @@
 """Create a 128 MiB MBR image from a tested probe. Never open a block device."""
+import argparse
 import hashlib
 from pathlib import Path
 import shutil
@@ -18,7 +19,19 @@ def digest(path):
 
 
 def main():
-    files = [HERE / "config.txt", HERE / "cmdline.txt", Path("boot/probe.gz")]
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--waveshare13", action="store_true", help="Enable SKU 14972 on GPIO")
+    args = parser.parse_args()
+    config = HERE
+    if args.waveshare13:
+        config = Path("waveshare13")
+        config.mkdir()
+        (config / "cmdline.txt").write_text((HERE / "cmdline.txt").read_text().strip()
+                                            + " corepi.lcd=waveshare13\n")
+        (config / "config.txt").write_text((HERE / "config.txt").read_text()
+                                           + "dtparam=spi=off\ngpio=24=op,dh\n")
+        shutil.copyfile("boot/probe.gz", config / "probe.gz")
+    files = [config / "config.txt", config / "cmdline.txt", Path("boot/probe.gz")]
     for line in DIGESTS.read_text().splitlines():
         expected, name = line.split()
         path = Path("boot") / name

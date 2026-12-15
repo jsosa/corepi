@@ -26,4 +26,4 @@ tar xf "$archive" -C sdk --strip-components 1 \
 python3 "$probe/pack.py"
 actual=$(gzip -dc boot/probe.gz | shasum -a 256 | awk '{print $1}')
 [[ "$actual" == "$expected" ]] || { echo 'CI archive mismatch' >&2; exit 1; }
-python3 "$here/image.py"
+python3 "$here/image.py" "${@:3}"

@@ -29,3 +29,13 @@ echo "$work/corepi-cp04.img"
 The packager downloads only to the working directory. It verifies the SDK and boot files, compares the uncompressed archive to CI, creates a new 128 MiB image with a single FAT32 LBA partition starting at sector 2048 and verifies all boot files by reading them back. An existing output file causes an error. Volume IDs and timestamps can change across builds. Record the exact image hash printed by the packager.
 
 The time floor sets the volatile system clock to 2026-01-01 UTC if the board starts earlier. It exists only to let a fresh regtest instance start without network time. Use the actual test date in hardware records.
+
+## Waveshare 1.3 inch LCD HAT option
+
+For the [240×240 ST7789 HAT, SKU 14972](https://www.waveshare.com/wiki/1.3inch_LCD_HAT) on a Pi Zero v1.3 with a fitted 40-pin header, append `--waveshare13` to the prepare.sh command. Use only this pinout and no other GPIO accessories. Power off before fitting or removing the HAT. This enables a small status display for the CP-04 test only. No buttons or wallet controls are active.
+
+The optional image contains the same three files written to the local `waveshare13/` directory. To update a previous CP-04 card, power off, put the card into your computer and replace **config.txt**, **cmdline.txt** and **probe.gz** in the root of COREPI. Copy the files individually. Do not decompress probe.gz. Eject the card, insert it into the Pi and power on. No HDMI connection is needed. Firmware requests backlight on GPIO24. The Linux probe initializes the HAT after mounting its RAM filesystems. The HAT does not show firmware or kernel messages.
+
+Expect COREPI CP04, STARTING, then PASS CORE STOPPED or FAILED. The panel is write-only. A successful GPIO request does not prove that the panel received pixels. Photograph the full screen. BEFORE and READY are MemAvailable before launch and at RPC readiness. RSS and PEAK refer to the daemon alone. BOOT includes display initialization. CORE measures fork to the first successful RPC. If the display stays blank, record whether the backlight glows and check the separate HDMI or serial output.
+
+The opt-in parameter `corepi.lcd=waveshare13` selects software SPI through the Linux GPIO v2 interface using BCM 11 (clock), 10 (MOSI), 8 (CS), 25 (D/C), 27 (reset), and 24 (backlight). Hardware SPI stays off to avoid claiming these lines twice. The default package does not request HAT pins.
