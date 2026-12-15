@@ -107,7 +107,7 @@ int main(void) {
         mount("tmpfs", "/run", "tmpfs", MS_NOSUID|MS_NODEV|MS_NOEXEC, "size=128M,mode=0700"))
         finish("FAIL RAM mounts");
     serial = open("/dev/ttyAMA0", O_WRONLY|O_NOCTTY|O_CLOEXEC|O_NONBLOCK);
-    start_hat();
+    start_hat(" COREPI  CP04");
     struct utsname u;
     if (uname(&u)) finish("FAIL uname");
     line(2, 0xffff, " LINUX %.12s", u.release);
