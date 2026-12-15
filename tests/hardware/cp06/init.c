@@ -45,7 +45,7 @@ static void audit_modules(void) {
 
 static void audit_mounts(void) {
     struct statfs fs;
-    require(!statfs("/", &fs) && (fs.f_type == RAMFS_MAGIC || fs.f_type == TMPFS_MAGIC),
+    require(!statfs("/", &fs) && ((unsigned int)fs.f_type == RAMFS_MAGIC || fs.f_type == TMPFS_MAGIC),
             "FAIL root type");
     require(!statfs("/run", &fs) && fs.f_type == TMPFS_MAGIC, "FAIL data type");
     FILE *fp = fopen("/proc/self/mounts", "r");
