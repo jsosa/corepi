@@ -9,7 +9,7 @@ Single source of truth. No GitHub Projects or Issues required. Acceptance eviden
 | CP-03 | M1 | Done | Merged by maintainer in PR #2. [Build, hashes, ELF reports, dependencies and QEMU results](docs/test-results/m1-armv6.md). Compiler and SDK warnings remain documented. |
 | CP-04 | M1 | Done | Merged by maintainer in PR #3.  [Physical Pi Zero v1.3 boot passed](tests/hardware/cp04-pi-zero-2026-12-15.md). Review with [build and emulator evidence](docs/test-results/m1-cp04.md). |
 | CP-05 | M1 | Done | [Physical signing passed for 1, 10 and 50 inputs](tests/hardware/cp05-pi-zero-2026-12-15.md). Merged by maintainer in PR #4. [Host and QEMU checks](docs/test-results/m1-cp05.md) passed. |
-| CP-06 | M2 | In progress | Verify RAM runtime, removal gate and RPC without the boot card |
+| CP-06 | M2 | Hardware test | [QEMU passed](docs/test-results/m2-cp06.md). Await [physical removal and RPC check](docs/cp06-ram.md) and human review. |
 | CP-07 | M2 | Blocked | Await CP-06; safe microSD hot-swap |
 | CP-08 | M2 | Blocked | Await CP-07; hardware end-to-end and no persistence |
 | CP-09 | M3 | Blocked | Await M2; LCD/buttons/passphrase interface |
