@@ -4,8 +4,8 @@ Single source of truth. No GitHub Projects or Issues required. Acceptance eviden
 
 | ID | Milestone | Status | Next action / evidence |
 |---|---|---|---|
-| CP-01 | M0 | Blocked | Candidate 32.1 documented; binary/signature retrieval unavailable; ARMv6 toolchain unverified |
-| CP-02 | M0 | Blocked | Harness implemented; 12 host unit tests pass; real integration cannot run without verified bitcoind. See docs/test-results/m0-local.md. |
+| CP-01 | M0 | Blocked | 32.1 official release confirmed; archive and signatures retrieval blocked by DNS; independent verification and ARMv6 feasibility outstanding. See docs/test-results/m0-import-recheck.md. |
+| CP-02 | M0 | Blocked | Harness unchanged; 12/12 host unit tests rerun successfully; integration exits 1 before startup (missing verified bitcoind). See docs/test-results/m0-import-recheck.md. |
 | CP-03 | M1 | Blocked | Await M0; ARMv6 binary and ABI/build evidence |
 | CP-04 | M1 | Blocked | Await CP-03; actual Pi boot and memory data |
 | CP-05 | M1 | Blocked | Await CP-04; 1/10/50 input benchmark |
@@ -16,3 +16,5 @@ Single source of truth. No GitHub Projects or Issues required. Acceptance eviden
 | CP-10 | M3 | Blocked | Await M2; review, policy and rejection tests |
 | CP-11 | M4 | Blocked | Await M3; independent reproducibility |
 | CP-12 | M4 | Blocked | Await M3; human security review and release gate |
+
+Publication: imported complete Git history and both branches; authenticated GitHub creation, push and PR blocked in the recheck environment. No merge or M1 work.
