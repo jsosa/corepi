@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- Record CP-06 acceptance and add a two-card CP-07 rehearsal with a synthetic read-only import. [QEMU](docs/test-results/m2-cp07.md) passed both rounds and rejected altered data.
+- Record CP-06 acceptance and add a two-card CP-07 rehearsal with a synthetic read-only import. [Pi Zero](tests/hardware/cp07-pi-zero-2026-12-15.md) passed both 64 KiB imports and unmounts with zero reported writes. [QEMU](docs/test-results/m2-cp07.md) passed both rounds and rejected altered data.
 - Record CP-05 acceptance and add a wallet-disabled CP-06 probe for RAM dependencies and RPC after boot-card removal. [QEMU passed](docs/test-results/m2-cp06.md) with no card and with controlled ejection. [Pi Zero hardware passed](tests/hardware/cp06-pi-zero-2026-12-15.md) with three successful RPC calls after removal and a clean shutdown.
 - Record [CP-05 physical results](tests/hardware/cp05-pi-zero-2026-12-15.md). The Pi restored the encrypted wallet in 304 ms and signed 50 inputs in 1,667 ms. The verifier accepted all three cases.
 - Record CP-04 acceptance and add a disposable two-node CP-05 benchmark for encrypted restore, unlock and signing on regtest.
