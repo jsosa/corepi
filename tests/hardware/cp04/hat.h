@@ -1,4 +1,4 @@
-// CP-04 output only. Waveshare 1.3inch LCD HAT, SKU 14972.
+// Pi Zero test output only. Waveshare 1.3inch LCD HAT, SKU 14972.
 // Explicitly enabled on the kernel command line. No input or wallet functions.
 #include <linux/gpio.h>
 #include <stdarg.h>
@@ -12,7 +12,7 @@ static void pins(unsigned bits) {
     if (panel >= 0 && ioctl(panel, GPIO_V2_LINE_SET_VALUES_IOCTL, &values) < 0) {
         close(panel);
         panel = -1;
-        puts("CP04 LCD GPIO write failed");
+        puts("Pi LCD GPIO write failed");
     }
 }
 
@@ -80,7 +80,7 @@ static void line(unsigned row, unsigned color, const char *format, ...) {
     pins(RESET_N | LIGHT | CS);
 }
 
-static void start_hat(void) {
+static void start_hat(const char *title) {
     char args[4096];
     FILE *f = fopen("/proc/cmdline", "r");
     if (!f) return;
@@ -92,12 +92,12 @@ static void start_hat(void) {
 
     int chip = open("/dev/gpiochip0", O_RDONLY|O_CLOEXEC);
     struct gpio_v2_line_request req = {
-        .offsets = {11,10,8,25,27,24}, .num_lines=6, .consumer="cp04-lcd",
+        .offsets = {11,10,8,25,27,24}, .num_lines=6, .consumer="corepi-lcd",
         .config = {.flags=GPIO_V2_LINE_FLAG_OUTPUT}
     };
     if (chip < 0 || ioctl(chip, GPIO_V2_GET_LINE_IOCTL, &req) < 0) {
         if (chip >= 0) close(chip);
-        puts("CP04 LCD GPIO unavailable");
+        puts("Pi LCD GPIO unavailable");
         return;
     }
     close(chip);
@@ -114,8 +114,8 @@ static void start_hat(void) {
     command(0x13);
     command(0x29);
     usleep(20000);
-    line(0, 0x07ff, " COREPI  CP04");
+    line(0, 0x07ff, "%s", title);
     line(1, 0xffe0, " STARTING");
     for (unsigned i=2; i<12; ++i) line(i, 0, " ");
-    if (panel >= 0) puts("CP04 LCD GPIO initialized");
+    if (panel >= 0) puts("Pi LCD GPIO initialized");
 }

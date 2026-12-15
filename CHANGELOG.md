@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Record CP-04 acceptance and add a disposable two-node CP-05 benchmark for encrypted restore, unlock and signing on regtest.
 - Add an opt-in Waveshare 240×240 SPI HAT report for CP-04 after a physical blank-screen report. [Physical boot passed](tests/hardware/cp04-pi-zero-2026-12-15.md) with 966 ms Core startup and 48,068 KiB peak daemon RSS through readiness. Wallets were disabled.
 - Add the CP-04 Pi Zero v1.3 regtest boot probe, QEMU boot check and local Raspberry Pi Imager packaging.
 - Record maintainer acceptance of M0 and add the CP-03 ARMv6 cross-build and emulator checks.
