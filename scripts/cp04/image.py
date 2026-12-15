@@ -21,6 +21,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--waveshare13", action="store_true", help="Enable SKU 14972 on GPIO")
     task = parser.add_mutually_exclusive_group()
+    task.add_argument("--cp07", dest="task", action="store_const", const="cp07", help="Rehearse SD swaps")
     task.add_argument("--cp06", dest="task", action="store_const", const="cp06", help="Test RAM boot")
     task.add_argument("--cp05", dest="task", action="store_const", const="cp05", help="Package the disposable signing benchmark")
     parser.set_defaults(task="cp04")

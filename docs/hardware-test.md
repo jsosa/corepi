@@ -19,8 +19,8 @@ Use spare microSD cards, not your existing Raspberry Pi boot card. Do not use yo
 | Record peak memory and elapsed time for each | | |
 | Unmount boot card; remove only once runtime confirms safe | | |
 | RPC continues after removal | | |
-| Insert wallet card read-only; import; unmount/remove | | |
-| Insert PSBT card; read/write only intended files; sync/unmount | | |
+| Insert shared B, import wallet.dat and input.psbt read-only, unmount and remove | | |
+| Revalidate B, create a new output without overwriting inputs, sync, unmount and verify on reinsertion | | |
 | Repeat card swaps; confirm no unexpected writes or crashes | | |
 | Lock/unload; reboot confirms no working wallet persisted | | |
 | Cancel, malformed PSBT and insufficient memory handling | | |

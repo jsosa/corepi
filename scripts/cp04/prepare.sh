@@ -9,7 +9,7 @@ expected=${2:?Specify its uncompressed newc SHA-256 from the assembly log}
 task=cp04
 for option in "${@:3}"; do
     case "$option" in
-        --cp05|--cp06)
+        --cp05|--cp06|--cp07)
             [[ "$task" == cp04 ]] || exit 1
             task=${option#--} ;;
         --waveshare13) ;;
@@ -33,9 +33,12 @@ sysroot="${archive%.tar.xz}/arm-buildroot-linux-gnueabihf/sysroot"
 tar xf "$archive" -C sdk --strip-components 1 \
     "$sysroot"/lib/{ld-linux-armhf.so.3,libatomic.so.1,libatomic.so.1.2.0,libc.so.6,libgcc_s.so.1,libm.so.6} \
     "$sysroot"/usr/lib/{libstdc++.so.6,libstdc++.so.6.0.34}
-if [[ "$task" == cp06 ]]; then
+if [[ "$task" == cp06 || "$task" == cp07 ]]; then
+    if [[ "$task" == cp07 ]]; then
+        python3 "$probe/../cp07/fixture.py"
+    fi
     bash "$probe/../cp06/modules.sh"
-    python3 "$probe/pack.py" --cp06
+    python3 "$probe/pack.py" "--$task"
 else
     python3 "$probe/pack.py"
 fi
