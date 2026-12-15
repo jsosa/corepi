@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Verify the Bitcoin Core 32.1 source and host archives against eight release signatures. Document ARMv6 toolchain constraints and [M0 host results](docs/test-results/m0-32.1.md).
+- Isolate the version probe, create private per-node configs and request PSBT v0 explicitly. All 13 unit tests and two macOS regtest runs passed. M0 awaits review.
+
+## Earlier development
 - Initialise corepi from starter files. Repository-local task tracking, MIT licence and development/security guidance. No firmware or hardware tests yet.
 - Add M0 isolated host regtest harness, fixture validation and RPC unit tests, host CI and manually gated integration workflow. Twelve local unit tests pass; actual Bitcoin Core execution blocked by missing verified binary.
 - Re-import and verify complete Git bundle, rerun 12 host unit tests and syntax compilation, record blocked 32.1 archive/signature retrieval and integration startup. Preserve original commits and main; M0 still blocked, no M1 work.

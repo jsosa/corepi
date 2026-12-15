@@ -8,7 +8,8 @@ from m0_regtest import check_fixture, expect_rpc_error, Failure, parse_response,
 
 class FixtureTests(unittest.TestCase):
     def setUp(self):
-        self.fixture = {"tx": {"vin": [{"txid": "fixture", "vout": 0}],
+        self.fixture = {"psbt_version": 0,
+                        "tx": {"vin": [{"txid": "fixture", "vout": 0}],
                                 "vout": [{"scriptPubKey": {"address": "recipient"}, "value": Decimal("1")},
                                          {"scriptPubKey": {"address": "change"}, "value": Decimal("0.99999")}]},
                         "inputs": [{"witness_utxo": {"amount": Decimal("2")}}], "fee": Decimal("0.00001")}
@@ -18,6 +19,12 @@ class FixtureTests(unittest.TestCase):
 
     def test_valid_fixture(self):
         self.assertEqual(self.check(self.fixture), self.fixture["tx"])
+
+    def test_requires_psbt_v0(self):
+        self.fixture["psbt_version"] = 2
+        with self.assertRaises(Failure): self.check(self.fixture)
+        del self.fixture["psbt_version"]
+        with self.assertRaises(Failure): self.check(self.fixture)
 
     def test_rejects_wrong_prevout(self):
         self.fixture["tx"]["vin"][0]["vout"] = 1

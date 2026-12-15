@@ -57,6 +57,7 @@ class Node:
         self.binary = binary
         self.directory = directory
         directory.mkdir(mode=0o700)
+        (directory / "bitcoin.conf").touch(mode=0o600, exist_ok=False)
         self.cookie = directory / "regtest" / ".cookie"
         self.port = unused_port()
         self.process = None
@@ -160,6 +161,7 @@ def public_imports(node, wallet):
 
 def check_fixture(decoded, prevout, recipient, change, input_amount):
     """Restricted one-input P2WPKH fixture check, NOT general PSBT policy."""
+    require(decoded.get("psbt_version") == 0, "expected PSBT v0")
     tx = decoded["tx"]
     require(len(tx["vin"]) == len(decoded["inputs"]) == 1, "unexpected input count")
     vin = tx["vin"][0]
@@ -219,10 +221,11 @@ def run(binary, root):
         require(change_info["ismine"] and change_info["ischange"], "change not owned by signer")
         require(not signer.rpc("getaddressinfo", [recipient], "signer")["ismine"], "recipient unexpectedly owned")
         # Explicit inputs and change for this narrow fixture. No external wallet or supplied PSBT.
+        # Core 32 defaults to v2. Only v0 exposes the unsigned tx for comparison.
         funded = coordinator.rpc("walletcreatefundedpsbt", {
             "inputs": [{"txid": utxo["txid"], "vout": utxo["vout"]}],
             "outputs": [{recipient: 1}], "options": {"add_inputs": False, "changeAddress": change,
-                                                         "fee_rate": 2}, "bip32derivs": True}, "watch")
+                                                         "fee_rate": 2}, "bip32derivs": True, "psbt_version": 0}, "watch")
         psbt = funded["psbt"]
         approved = check_fixture(signer.rpc("decodepsbt", [psbt]), (utxo["txid"], utxo["vout"]),
                                  recipient, change, utxo["amount"])
@@ -270,9 +273,11 @@ def main():
     try:
         binary = args.bitcoind.resolve(strict=True)
         require(binary.is_file() and os.access(binary, os.X_OK), "bitcoind not executable")
-        version = subprocess.check_output([str(binary), "--version"], stderr=subprocess.DEVNULL, timeout=10).decode()
-        require(re.search(r"\bv32\.1(?:\.0)?(?:\s|$)", version.splitlines()[0]) is not None, "expected Bitcoin Core 32.1")
         with tempfile.TemporaryDirectory(prefix="corepi-m0-", dir=args.tmp_root) as tmp:
+            version = subprocess.check_output(
+                [str(binary), "-regtest", f"-datadir={tmp}", "--version"],
+                stderr=subprocess.DEVNULL, timeout=10).decode()
+            require(re.search(r"\bv32\.1(?:\.0)?(?:\s|$)", version.splitlines()[0]) is not None, "expected Bitcoin Core 32.1")
             run(binary, Path(tmp))
     except (Failure, OSError, subprocess.SubprocessError, http.client.HTTPException, KeyError, TypeError, ValueError) as exc:
         # Avoid printing arbitrary RPC data, paths, cookies or secrets.
