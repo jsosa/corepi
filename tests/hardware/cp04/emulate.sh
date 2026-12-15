@@ -11,7 +11,7 @@ cp bcm2708-rpi-zero.dtb emulated.dtb
 fdtput -t s emulated.dtb /soc/watchdog@7e100000 status disabled
 qemu-system-arm -M raspi0 -display none -serial stdio -monitor none \
   -kernel kernel.img -dtb emulated.dtb -initrd probe.gz \
-  -append 'console=ttyAMA0,115200 rdinit=/init panic=0' >console.txt 2>&1 &
+  -append 'console=ttyAMA0,115200 rdinit=/init panic=0 corepi.lcd=waveshare13' >console.txt 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 for i in {1..240}; do

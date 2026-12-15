@@ -15,6 +15,8 @@
 #include <time.h>
 #include <unistd.h>
 
+#include "hat.h"
+
 static pid_t node;
 static int serial = -1;
 #define report(...) do { printf(__VA_ARGS__); if (serial >= 0) dprintf(serial, __VA_ARGS__); } while (0)
@@ -35,6 +37,12 @@ static void finish(const char *result) {
             kill(node, SIGKILL);
             result = "FAIL shutdown timeout";
         }
+    }
+    if (!strcmp(result, "PASS")) {
+        line(1, 0x07e0, " PASS  CORE STOPPED");
+    } else {
+        line(1, 0xf800, " FAILED");
+        line(11, 0xffe0, "%.20s", result);
     }
     report("CP04 %s\n", result);
     for (;;) pause();
@@ -99,8 +107,10 @@ int main(void) {
         mount("tmpfs", "/run", "tmpfs", MS_NOSUID|MS_NODEV|MS_NOEXEC, "size=128M,mode=0700"))
         finish("FAIL RAM mounts");
     serial = open("/dev/ttyAMA0", O_WRONLY|O_NOCTTY|O_CLOEXEC|O_NONBLOCK);
+    start_hat();
     struct utsname u;
     if (uname(&u)) finish("FAIL uname");
+    line(2, 0xffff, " LINUX %.12s", u.release);
     report("CP04 Linux %s %s\n", u.release, u.machine);
     isolated();
     int s = socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC, 0);
@@ -113,6 +123,10 @@ int main(void) {
     long avail = metric("/proc/meminfo", "MemAvailable:");
     report("MemTotal=%ld MemAvailable=%ld KiB\n", total, avail);
     report("SwapTotal=0 KiB interfaces=lo Core=32.1 regtest\n");
+    line(3, 0x07ff, " REGTEST 32.1  LO");
+    line(4, 0xffff, " SWAP 0 KIB");
+    line(5, 0xffff, " TOTAL  %7ld KIB", total);
+    line(6, 0xffff, " BEFORE %7ld KIB", avail);
     // Pi Zero has no battery-backed RTC. Keep the fresh regtest chain
     // later than genesis without requiring a network time source.
     struct timespec floor_time = {.tv_sec = 1767225600};
@@ -152,5 +166,10 @@ int main(void) {
     long available = metric("/proc/meminfo", "MemAvailable:");
     report("RPC ready boot=%lld ms startup=%lld ms\n", ready, ready-start);
     report("VmRSS=%ld VmHWM=%ld MemAvailable=%ld KiB\n", rss, peak, available);
+    line(7, 0xffff, " READY  %7ld KIB", available);
+    line(8, 0xffff, " RSS    %7ld KIB", rss);
+    line(9, 0xffff, " PEAK   %7ld KIB", peak);
+    line(10, 0x07ff, " BOOT  %8lld MS", ready);
+    line(11, 0x07ff, " CORE  %8lld MS", ready-start);
     finish("PASS");
 }
