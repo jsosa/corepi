@@ -1,4 +1,5 @@
 """Create a deterministic newc archive without root, including /dev/console."""
+import argparse
 import gzip
 import hashlib
 from pathlib import Path
@@ -18,9 +19,16 @@ def entry(name, mode, data=b"", major=0, minor=0):
 
 
 def pack():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--cp06", action="store_true")
+    args = parser.parse_args()
     sdk = Path("sdk/arm-buildroot-linux-gnueabihf/sysroot")
     for folder in ("proc", "dev", "lib", "run", "tmp"):
         entry(folder, stat.S_IFDIR | 0o755)
+    if args.cp06:
+        entry("sys", stat.S_IFDIR | 0o755)
+        for name in ("nls_iso8859-1.ko", "nls_utf8.ko"):
+            entry("lib/" + name, stat.S_IFREG | 0o444, (Path("modules") / name).read_bytes())
     entry("dev/console", stat.S_IFCHR | 0o600, major=5, minor=1)
     for name in ("init", "bitcoind", "bitcoin-cli"):
         entry(name, stat.S_IFREG | 0o755, (Path("programs") / name).read_bytes())

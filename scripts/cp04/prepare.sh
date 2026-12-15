@@ -6,12 +6,18 @@ probe="$here/../../tests/hardware/cp04"
 run=${1:?Specify the successful Pi Zero boot probe run ID}
 expected=${2:?Specify its uncompressed newc SHA-256 from the assembly log}
 [[ "$run" =~ ^[0-9]+$ && "$expected" =~ ^[0-9a-f]{64}$ ]] || exit 1
-artifact=cp04-test-executables
+task=cp04
 for option in "${@:3}"; do
-    if [[ "$option" == --cp05 ]]; then artifact=cp05-test-executables; fi
+    case "$option" in
+        --cp05|--cp06)
+            [[ "$task" == cp04 ]] || exit 1
+            task=${option#--} ;;
+        --waveshare13) ;;
+        *) exit 1 ;;
+    esac
 done
 mkdir boot sdk
-gh run download "$run" --repo jsosa/corepi -n "$artifact" -D programs
+gh run download "$run" --repo jsosa/corepi -n "$task-test-executables" -D programs
 firmware=12eeaa12865869b07db760f4bbb7507ec6f1976c
 while read -r digest name; do
     curl -fsSL --retry 3 --proto '=https' \
@@ -27,7 +33,12 @@ sysroot="${archive%.tar.xz}/arm-buildroot-linux-gnueabihf/sysroot"
 tar xf "$archive" -C sdk --strip-components 1 \
     "$sysroot"/lib/{ld-linux-armhf.so.3,libatomic.so.1,libatomic.so.1.2.0,libc.so.6,libgcc_s.so.1,libm.so.6} \
     "$sysroot"/usr/lib/{libstdc++.so.6,libstdc++.so.6.0.34}
-python3 "$probe/pack.py"
+if [[ "$task" == cp06 ]]; then
+    bash "$probe/../cp06/modules.sh"
+    python3 "$probe/pack.py" --cp06
+else
+    python3 "$probe/pack.py"
+fi
 actual=$(gzip -dc boot/probe.gz | shasum -a 256 | awk '{print $1}')
 [[ "$actual" == "$expected" ]] || { echo 'CI archive mismatch' >&2; exit 1; }
 python3 "$here/image.py" "${@:3}"

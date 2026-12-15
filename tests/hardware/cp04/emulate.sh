@@ -2,7 +2,7 @@
 set -euo pipefail
 here=$(dirname "$(realpath "$0")")
 test_id=${1:-CP04}
-[[ $test_id == CP04 || $test_id == CP05 ]] || exit 1
+[[ $test_id == CP04 || $test_id == CP05 || $test_id == CP06 ]] || exit 1
 cd boot
 for f in kernel.img bcm2708-rpi-zero.dtb; do
     curl -fsSLO --retry 3 --proto '=https' "https://raw.githubusercontent.com/raspberrypi/firmware/12eeaa12865869b07db760f4bbb7507ec6f1976c/boot/$f"
@@ -11,6 +11,9 @@ done
 # QEMU raspi0 lacks the physical power-management block.
 cp bcm2708-rpi-zero.dtb emulated.dtb
 fdtput -t s emulated.dtb /soc/watchdog@7e100000 status disabled
+if [[ $test_id == CP06 ]]; then
+    exec python3 "$here/../cp06/emulate.py"
+fi
 qemu-system-arm -M raspi0 -display none -serial stdio -monitor none \
   -kernel kernel.img -dtb emulated.dtb -initrd probe.gz \
   -append 'console=ttyAMA0,115200 rdinit=/init panic=0 corepi.lcd=waveshare13' >console.txt 2>&1 &
