@@ -2,6 +2,12 @@
 // handle to the second partition of the exact shared-card fixture.
 #include "../cp06/runtime.h"
 
+// Bootlin's older userspace headers omit this Linux 6.18 ioctl.
+// https://github.com/torvalds/linux/blob/v6.18/include/uapi/linux/fs.h
+#ifndef BLKGETDISKSEQ
+#define BLKGETDISKSEQ _IOR(0x12, 128, __u64)
+#endif
+
 #define CARD "/dev/mmcblk0"
 #define WALLET CARD "p1"
 #define TX CARD "p2"
