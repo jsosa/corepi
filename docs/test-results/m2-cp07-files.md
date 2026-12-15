@@ -1,8 +1,8 @@
 # CP-07 FAT file transport — 2026-12-15
 
-[Physical test](../cp07-shared.md) pending. The [fixed-sector probe failed](../../tests/hardware/cp07-shared-failure.md)
+The [physical procedure](../cp07-shared.md) [passed on the Pi Zero](../../tests/hardware/cp07-files-pi-zero-2026-12-15.md). The [fixed-sector probe failed](../../tests/hardware/cp07-shared-failure.md)
 its write-count check on the Pi. A successful read-only rehearsal preceded
-that failure. Neither result demonstrates this file-based run.
+that failure. The new run verified the receipt and both dummy inputs after reinsertion.
 
 ## Host checks
 
