@@ -6,6 +6,7 @@ on:
     paths: ['tests/hardware/cp04/**', '.github/workflows/pi-boot.yml']
 permissions:
   contents: read
+  actions: read
 jobs:
   probe:
     runs-on: ubuntu-24.04
@@ -16,12 +17,22 @@ jobs:
           persist-credentials: false
       - run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends ninja-build qemu-user qemu-system-arm
+          sudo apt-get install -y --no-install-recommends device-tree-compiler qemu-system-arm
       - name: Cross-build and assemble the disposable probe
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir "$RUNNER_TEMP/probe"
           cd "$RUNNER_TEMP/probe"
-          bash "$GITHUB_WORKSPACE/scripts/build-armv6.sh"
+          gh run download 49623551995 -R jsosa/corepi -n cp04-test-executables
+          echo "267f111f8c8f80a5ea35070980dcd4d38675cdafb245716b35d98700a161858e  bitcoind" | sha256sum -c -
+          echo "64558749568b172bf37a0c6a66ee2254d34c58689e1cf6a26e83a5c19e5b0eed  bitcoin-cli" | sha256sum -c -
+          chmod +x bitcoind bitcoin-cli
+          curl -fsSL --retry 3 https://toolchains.bootlin.com/downloads/releases/toolchains/armv6-eabihf/tarballs/armv6-eabihf--glibc--stable-2026.08-1.tar.xz -o sdk.tar.xz
+          echo "b766622e0338afac3cc1ce000f717231b2ea9902544e27ee973be79b79caa814  sdk.tar.xz" | sha256sum -c -
+          mkdir sdk
+          tar xf sdk.tar.xz -C sdk --strip-components=1
+          sdk/relocate-sdk.sh
           bash "$GITHUB_WORKSPACE/tests/hardware/cp04/assemble.sh"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
