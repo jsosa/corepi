@@ -1,0 +1,11 @@
+wallet.dat
+*.dat
+*.psbt
+*.sqlite*
+*.img
+*.img.gz
+*.img.xz
+*.log
+.env
+build/
+out/
