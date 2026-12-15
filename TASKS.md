@@ -4,8 +4,8 @@ Single source of truth. No GitHub Projects or Issues required. Acceptance eviden
 
 | ID | Milestone | Status | Next action / evidence |
 |---|---|---|---|
-| CP-01 | M0 | Ready | Select and verify upstream Core, inspect ARMv6 toolchain |
-| CP-02 | M0 | Ready | Implement native host regtest harness; encrypted backup, independent verification, negative tests |
+| CP-01 | M0 | Blocked | Candidate 32.1 documented; binary/signature retrieval unavailable; ARMv6 toolchain unverified |
+| CP-02 | M0 | Blocked | Harness implemented; 12 host unit tests pass; real integration cannot run without verified bitcoind. See docs/test-results/m0-local.md. |
 | CP-03 | M1 | Blocked | Await M0; ARMv6 binary and ABI/build evidence |
 | CP-04 | M1 | Blocked | Await CP-03; actual Pi boot and memory data |
 | CP-05 | M1 | Blocked | Await CP-04; 1/10/50 input benchmark |

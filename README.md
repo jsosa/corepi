@@ -20,3 +20,14 @@ Project management is entirely in this repository. No GitHub Projects or Issues 
 - [Security policy](SECURITY.md)
 
 References: [Bitcoin Core offline signing](https://github.com/bitcoin/bitcoin/blob/master/doc/offline-signing-tutorial.md), [memory options](https://github.com/bitcoin/bitcoin/blob/master/doc/reduce-memory.md), [Raspberry Pi RAM-resident boot reference](https://github.com/SeedSigner/seedsigner-os), [Alpine diskless mode](https://wiki.alpinelinux.org/wiki/Diskless_Mode). Pin verified versions and confirm compatibility before building.
+
+## M0 host test (experimental)
+
+Requires Python 3 and an independently verified Bitcoin Core 32.1 Linux executable. Follow the [upstream verification instructions](https://bitcoincore.org/en/download/) before running it. Never supply a real wallet. The test creates disposable regtest wallets and deletes its working directory on normal exit; interrupted runs may leave test-only files. It never accepts an existing wallet or an external RPC endpoint.
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 tests/m0_regtest.py --bitcoind /absolute/path/to/verified/bitcoind
+```
+
+Optional `--tmp-root /dev/shm` uses RAM on Linux when sufficient space is available. This is a host test, not proof of the final RAM-only runtime. See [M0 evidence](docs/test-results/m0-local.md). The fixture is one native SegWit input, not a general transaction review implementation. CI runs unit tests on every push/PR; manual integration dispatch needs an independently authenticated archive digest. No mainnet operations or firmware releases are enabled.
