@@ -6,8 +6,8 @@ Single source of truth. No GitHub Projects or Issues required. Acceptance eviden
 |---|---|---|---|
 | CP-01 | M0 | Done | Accepted in #1. See [32.1 source, signatures, checksums and ARMv6 constraints](docs/test-results/m0-32.1.md). Target feasibility remains unproven. |
 | CP-02 | M0 | Done | Accepted in #1. See [13 unit tests and two macOS regtests and Linux CI passing](docs/test-results/m0-32.1.md), including isolation and PSBT v0 changes. |
-| CP-03 | M1 | Review | [Build, hashes, ELF reports, dependencies and QEMU results](docs/test-results/m1-armv6.md). Review warnings before hardware work. |
-| CP-04 | M1 | Blocked | Await CP-03 review and real Pi Zero v1.3 boot and memory data |
+| CP-03 | M1 | Done | Merged by maintainer in PR #2. [Build, hashes, ELF reports, dependencies and QEMU results](docs/test-results/m1-armv6.md). Compiler and SDK warnings remain documented. |
+| CP-04 | M1 | Review | [Physical Pi Zero v1.3 boot passed](tests/hardware/cp04-pi-zero-2026-12-15.md). Review with [build and emulator evidence](docs/test-results/m1-cp04.md). |
 | CP-05 | M1 | Blocked | Await CP-04; 1/10/50 input benchmark |
 | CP-06 | M2 | Blocked | Await M1; RAM filesystem including modules |
 | CP-07 | M2 | Blocked | Await CP-06; safe microSD hot-swap |

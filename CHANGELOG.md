@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Add an opt-in Waveshare 240×240 SPI HAT report for CP-04 after a physical blank-screen report. [Physical boot passed](tests/hardware/cp04-pi-zero-2026-12-15.md) with 966 ms Core startup and 48,068 KiB peak daemon RSS through readiness. Wallets were disabled.
+- Add the CP-04 Pi Zero v1.3 regtest boot probe, QEMU boot check and local Raspberry Pi Imager packaging.
 - Record maintainer acceptance of M0 and add the CP-03 ARMv6 cross-build and emulator checks.
 - Cross-build wallet-enabled Core 32.1 and CLI. Both stripped ARMv6KZ executables passed [QEMU ARM1176 version checks](docs/test-results/m1-armv6.md). No hardware tests performed.
 - Verify the Bitcoin Core 32.1 source and host archives against eight release signatures. Document ARMv6 toolchain constraints and [M0 host results](docs/test-results/m0-32.1.md).
