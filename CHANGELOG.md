@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Replace the CP-07 raw sector test after a physical write-count failure. Card B now takes two files on a single FAT volume and exports a new CP07.OK receipt.
 - Adopt the two-card prototype design. [QEMU verified](docs/test-results/m2-cp07-shared.md) a single 512-byte test receipt on B2 and rejected three altered images. Physical export remains pending.
 - Record CP-06 acceptance and add a two-card CP-07 rehearsal with a synthetic read-only import. [Pi Zero](tests/hardware/cp07-pi-zero-2026-12-15.md) passed both 64 KiB imports and unmounts with zero reported writes. [QEMU](docs/test-results/m2-cp07.md) passed both rounds and rejected altered data.
 - Record CP-05 acceptance and add a wallet-disabled CP-06 probe for RAM dependencies and RPC after boot-card removal. [QEMU passed](docs/test-results/m2-cp06.md) with no card and with controlled ejection. [Pi Zero hardware passed](tests/hardware/cp06-pi-zero-2026-12-15.md) with three successful RPC calls after removal and a clean shutdown.

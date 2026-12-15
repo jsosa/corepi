@@ -29,7 +29,8 @@ def pack():
         entry(folder, stat.S_IFDIR | 0o755)
     if args.cp07:
         entry("media", stat.S_IFDIR | 0o700)
-        entry("expected", stat.S_IFREG | 0o400, Path("cp07-shared.img").read_bytes())
+        entry("expected", stat.S_IFREG | 0o400, Path("Card-B/wallet.dat").read_bytes() +
+              Path("Card-B/input.psbt").read_bytes())
     if args.cp06 or args.cp07:
         entry("sys", stat.S_IFDIR | 0o755)
         for name in ("nls_iso8859-1.ko", "nls_utf8.ko"):

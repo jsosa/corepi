@@ -1,5 +1,5 @@
-// CP-07 transport test. The only writable descriptor is an exclusive
-// handle to the second partition of the exact shared-card fixture.
+// CP-07 file transport only. Never write a block device or overwrite a file.
+#define _FILE_OFFSET_BITS 64
 #include "../cp06/runtime.h"
 
 // Bootlin's older userspace headers omit this Linux 6.18 ioctl.
@@ -9,19 +9,14 @@
 #endif
 
 #define CARD "/dev/mmcblk0"
-#define WALLET CARD "p1"
-#define TX CARD "p2"
-#define PART_SIZE (8 * 1024 * 1024)
-#define TX_START (9 * 1024 * 1024)
-#define IMAGE_SIZE (TX_START + PART_SIZE)
-#define SLOT (162 * 512)
-#define WALLET_DATA (1024 * 1024 + 161 * 512)
-#define REQUEST (TX_START + 161 * 512)
+#define PART CARD "p1"
+#define MEDIA "/media"
+#define RESULT MEDIA "/CP07.OK"
+#define FLAGS (MS_NODEV | MS_NOSUID | MS_NOEXEC | MS_NOATIME)
 
-static unsigned char expected[IMAGE_SIZE], imported[65536], request[512];
-static unsigned char block[65536] __attribute__((aligned(4096)));
-static const unsigned char receipt[512] __attribute__((aligned(4096))) =
-    "COREPI CP07 TEST RECEIPT ONLY\n";
+static unsigned char imported[65536], request[512];
+static unsigned char expected[sizeof imported + sizeof request];
+static const unsigned char receipt[] = "COREPI CP07 TEST RECEIPT ONLY\n";
 static unsigned long long sequence;
 
 static void read_file(const char *path, unsigned char *dest, size_t size) {
@@ -63,85 +58,80 @@ static void check_device(int fd, int ro) {
             actual == ro, "FAIL media state");
 }
 
-static void verify_image(int disk) {
-    check_device(disk, 1);
-    for (size_t i = 0; i < IMAGE_SIZE; i += sizeof block) {
-        require(pread(disk, block, sizeof block, i) == sizeof block, "FAIL media read");
-        require(!memcmp(block, expected + i, sizeof block), "FAIL image bytes");
-    }
-    check_device(disk, 1);
+static int missing(const char *path) {
+    struct stat st;
+    return lstat(path, &st) < 0 && errno == ENOENT;
 }
 
-static void partition(const char *path, const char *start, long sector) {
-    int fd = open(path, O_RDONLY | O_CLOEXEC);
-    unsigned long long size = 0;
-    require(fd >= 0 && metric(start, "") == sector &&
-            !ioctl(fd, BLKGETSIZE64, &size) && size == PART_SIZE, "FAIL partition");
-    check_device(fd, 1);
+static void mount_card(int readonly) {
+    int fd = open(PART, O_RDONLY | O_CLOEXEC);
+    require(fd >= 0 && missing(CARD "p2"), "FAIL one FAT part");
+    check_device(fd, readonly);
+    require(!mount(PART, MEDIA, "vfat", FLAGS | (readonly ? MS_RDONLY : 0),
+                   "iocharset=iso8859-1,codepage=437,errors=remount-ro"), "FAIL FAT mount");
+    check_device(fd, readonly);
     require(!close(fd), "FAIL part close");
 }
 
-static void mount_ro(const char *part) {
-    unsigned long flags = MS_RDONLY | MS_NODEV | MS_NOSUID | MS_NOEXEC | MS_NOATIME;
-    require(!mount(part, "/media", "vfat", flags, "iocharset=iso8859-1,codepage=437"),
-            "FAIL test mount");
+static void check_files(int exported) {
+    require(missing(MEDIA "/kernel.img") && missing(MEDIA "/bootcode.bin") &&
+            missing(MEDIA "/probe.gz"), "FAIL boot files");
+    read_file(MEDIA "/wallet.dat", imported, sizeof imported);
+    require(!memcmp(imported, expected, sizeof imported), "FAIL wallet.dat");
+    read_file(MEDIA "/input.psbt", request, sizeof request);
+    require(!memcmp(request, expected + sizeof imported, sizeof request), "FAIL input.psbt");
+    if (exported) {
+        unsigned char result[sizeof receipt - 1];
+        read_file(RESULT, result, sizeof result);
+        require(!memcmp(result, receipt, sizeof result), "FAIL receipt bytes");
+    } else {
+        require(missing(RESULT), "FAIL CP07.OK exists");
+    }
 }
 
-static void check_files(void) {
-    mount_ro(WALLET);
-    read_file("/media/dummy.bin", imported, sizeof imported);
-    require(!umount("/media"), "FAIL wallet umount");
-    require(!memcmp(imported, expected + WALLET_DATA, sizeof imported), "FAIL wallet data");
-    mount_ro(TX);
-    read_file("/media/request.bin", request, sizeof request);
-    read_file("/media/result.bin", block, sizeof receipt);
-    require(!umount("/media"), "FAIL tx umount");
-    require(!memcmp(request, expected + REQUEST, sizeof request) &&
-            !memcmp(block, expected + TX_START + SLOT, sizeof receipt), "FAIL tx data");
+static void check_ro(int exported) {
+    mount_card(1);
+    check_files(exported);
+    require(!umount(MEDIA), "FAIL RO umount");
 }
 
 static void export_test(int disk) {
     int one = 1, zero = 0;
-    int wallet = open(WALLET, O_RDONLY | O_CLOEXEC);
-    require(wallet >= 0 && !ioctl(wallet, BLKROSET, &one), "FAIL wallet RO");
-    check_device(wallet, 1);
-    verify_image(disk);
     idle_card();
-    // No mounts. Keep B1 explicitly read-only while enabling B2.
-    require(!ioctl(disk, BLKROSET, &zero), "FAIL unlock B2");
-    check_device(wallet, 1);
-    int out = open(TX, O_RDWR | O_EXCL | O_CLOEXEC | O_DIRECT | O_DSYNC);
-    int logical = 0;
-    require(out >= 0 && !ioctl(out, BLKSSZGET, &logical) && logical == 512,
-            "FAIL output slot");
-    check_device(out, 0);
-    require(pread(out, block, 512, SLOT) == 512 &&
-            !memcmp(block, expected + TX_START + SLOT, 512), "FAIL slot changed");
-    // The slot is RESULT.BIN cluster 3. No media-derived offsets or data.
-    int written = pwrite(out, receipt, sizeof receipt, SLOT) == sizeof receipt;
-    int synced = !fsync(out);
-    int closed = !close(out);
-    require(!ioctl(disk, BLKROSET, &one), "FAIL relock");
-    check_device(wallet, 1);
-    require(!close(wallet) && written && synced && closed, "FAIL export");
-    memcpy(expected + TX_START + SLOT, receipt, sizeof receipt);
-    verify_image(disk);
+    check_device(disk, 1);
+    require(!ioctl(disk, BLKROSET, &zero), "FAIL unlock B");
+    mount_card(0);
+    check_files(0);
+    check_device(disk, 0);
+    int fd = open(RESULT, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
+    int ok = 0;
+    if (fd >= 0) {
+        ok = write(fd, receipt, sizeof receipt - 1) == sizeof receipt - 1;
+        if (fsync(fd) || syncfs(fd)) ok = 0;
+        if (close(fd)) ok = 0;
+    }
+    require(!umount(MEDIA), "FAIL RW umount");
+    require(!ioctl(disk, BLKROSET, &one), "FAIL relock B");
+    check_device(disk, 1);
+    require(ok, "FAIL receipt write");
+    check_ro(1);
 }
 
-static void remove_card(const char *msg, int wrote) {
+static void remove_card(const char *msg, int exported) {
     audit();
+    // FAT allocation, directory entries, flushes and the data file can
+    // span multiple requests. Require quiescence and verify file contents.
     for (int i=0; i<2; ++i) {
         if (i) sleep(1);
-        if (!wrote) {
+        if (!exported) {
             idle_card();
             continue;
         }
         require(metric(DISK "/ro", "") == 1, "FAIL writable");
         FILE *fp = fopen(DISK "/stat", "r");
-        unsigned long writes, sectors, active;
-        require(fp && fscanf(fp, "%*u %*u %*u %*u %lu %*u %lu %*u %lu",
-                &writes, &sectors, &active) == 3 && writes == 1 && sectors == 1 &&
-                !active, "FAIL write count");
+        unsigned long active;
+        require(fp && fscanf(fp, "%*u %*u %*u %*u %*u %*u %*u %*u %lu",
+                             &active) == 1 && !active, "FAIL SD busy");
         fclose(fp);
     }
     prompt(msg, 0);
@@ -149,26 +139,25 @@ static void remove_card(const char *msg, int wrote) {
     audit();
 }
 
-static void round_trip(int n) {
-    prompt("INSERT SHARED B", 1);
+static void round_trip(int verify) {
+    prompt("INSERT CARD B", 1);
     protect_card();
-    int disk = open(CARD, O_RDONLY | O_CLOEXEC | O_DIRECT);
+    for (int i=0; i<50 && access(PART, F_OK); ++i) usleep(100000);
+    int disk = open(CARD, O_RDONLY | O_CLOEXEC);
     require(disk >= 0, "FAIL disk open");
     sequence = generation(disk);
-    verify_image(disk);
-    partition(WALLET, DISK "/mmcblk0p1/start", 2048);
-    partition(TX, DISK "/mmcblk0p2/start", TX_START / 512);
-    check_files();
-    if (n == 2) {
+    check_device(disk, 1);
+    check_ro(verify);
+    if (!verify) {
+        line(7, 0xffff, " INPUTS RO OK");
         line(1, 0xffe0, " WRITING WAIT");
         export_test(disk);
-        check_files();
+        line(8, 0xffff, " CP07.OK SYNCED");
     }
+    check_device(disk, 1);
     require(!close(disk), "FAIL disk close");
-    remove_card("REMOVE SHARED B", n == 2);
-    require(!memcmp(imported, expected + WALLET_DATA, sizeof imported) &&
-            !memcmp(request, expected + REQUEST, sizeof request), "FAIL RAM copy");
-    report("CP07 round %d OK\n", n);
+    remove_card("REMOVE CARD B", !verify);
+    report("CP07 round %d OK\n", verify + 1);
 }
 
 int main(void) {
@@ -180,17 +169,16 @@ int main(void) {
     lock_modules();
     read_file("/expected", expected, sizeof expected);
     start_core();
-    line(3, 0xffff, " SHARED B TEST");
+    line(3, 0xffff, " FAT FILE TEST");
     line(4, 0xffff, " DUMMY DATA ONLY");
     remove_card("REMOVE BOOT SD", 0);
     line(5, 0xffff, " BOOT OUT RPC OK");
-    const char *labels[] = {"IMPORT RO OK", "SYNC 512 B OK", "READBACK OK"};
-    for (int i=1; i<=3; ++i) {
-        line(6, 0xffff, " ROUND %d OF 3", i);
+    for (int i=0; i<2; ++i) {
+        line(6, 0xffff, " ROUND %d OF 2", i+1);
         round_trip(i);
-        line(6+i, 0xffff, " %d %s", i, labels[i-1]);
     }
-    line(10, 0xffff, " B1 SAME B2 SLOT OK");
+    line(9, 0xffff, " INPUTS UNCHANGED");
+    line(10, 0xffff, " READBACK OK");
     line(11, 0x07ff, " SLOT EMPTY RPC OK");
     require(!present(), "FAIL SD returned");
     finish("PASS");

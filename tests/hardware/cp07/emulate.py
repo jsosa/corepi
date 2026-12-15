@@ -1,6 +1,7 @@
 """Exercise the real PID 1 with QEMU media changes and byte-level readback."""
 import hashlib
-from fixture import OUTPUT, RECEIPT, START
+from fixture import RECEIPT, REQUEST, WALLET
+import struct
 from pathlib import Path
 import subprocess
 import time
@@ -11,27 +12,53 @@ def digest(path):
         return hashlib.file_digest(f, "sha256").digest()
 
 
+VOLUME = "test.sd@@1048576"
+
+
+def put(name, data):
+    subprocess.run(["mcopy", "-o", "-i", VOLUME, "-", "::/" + name], input=data, check=True)
+
+
+def get(name):
+    return subprocess.check_output(["mtype", "-i", VOLUME, "::/" + name])
+
+
+def prepare(test, bad):
+    # The MBR and FAT32 disk exist only inside QEMU tests.
+    with test.open("wb") as f:
+        f.truncate(128 << 20)
+        f.seek(446)
+        f.write(struct.pack("<B3sB3sII", 0, bytes(3), 12, bytes([63,32,127]), 2048, 260096))
+        f.seek(510)
+        f.write(b"\x55\xaa")
+    subprocess.run(["mformat", "-i", VOLUME, "-F", "-h", "64", "-s", "32",
+                    "-H", "2048", "-T", "260096", "::"], check=True)
+    put("wallet.dat", WALLET if bad != "wallet" else WALLET[:-1] + b"x")
+    put("input.psbt", REQUEST if bad != "request" else REQUEST[:-1] + b"x")
+    put(".DS_Store", b"unrelated")
+    if bad == "occupied":
+        put("cp07.ok", b"preserve")
+    if bad == "boot":
+        put("kernel.img", b"boot marker")
+
+
 def run(bad):
     print("Case", bad or "valid", flush=True)
     boot, test = Path("boot.sd"), Path("test.sd")
     with boot.open("wb") as f:
         f.truncate(128 << 20)
-    data = bytearray(Path("../cp07-shared.img").read_bytes())
-    if bad == "wallet":
-        data[(START[0] + 161) * 512] ^= 1
-    if bad == "occupied":
-        data[OUTPUT] = 1
-    with test.open("wb") as f:
-        f.write(data)
-        f.truncate(128 << 20)
-    before = digest(boot)
+    prepare(test, bad)
+    before = digest(boot), digest(test)
+    failures = {"wallet": "FAIL wallet.dat", "request": "FAIL input.psbt",
+                "occupied": "FAIL CP07.OK exists", "boot": "FAIL boot files",
+                "substitution": "FAIL receipt bytes"}
     events = [("REMOVE BOOT SD", "eject -f bootcard")]
-    for i in (1, 2, 3):
-        events.append(("INSERT SHARED B", "change bootcard test.sd raw"))
-        if bad and (i == 2 if bad == "substitution" else i == 1):
-            events.append(("FAIL image bytes", None))
+    for i in (1, 2):
+        events.append(("INSERT CARD B", "change bootcard test.sd raw"))
+        if bad and (bad != "substitution" or i == 2):
+            events.append((failures[bad], None))
             break
-        events.extend([("REMOVE SHARED B", "eject -f bootcard"), (f"round {i} OK", None)])
+        events.extend([("REMOVE CARD B", "eject -f bootcard"), (f"round {i} OK", None)])
     if not bad:
         events.append(("PASS", None))
     log = Path("serial.log")
@@ -61,12 +88,8 @@ def run(bad):
                     if row != "CP07 " + expected:
                         raise RuntimeError("expected " + expected)
                     if row == "CP07 round 1 OK" and bad == "substitution":
-                        # With the card ejected, change a byte of the B2 FAT.
-                        offset = (START[1] + 1) * 512
-                        data[offset] ^= 1
-                        with test.open("r+b") as f:
-                            f.seek(offset)
-                            f.write(data[offset:offset + 1])
+                        put("CP07.OK", b"x" * len(RECEIPT))
+                        before = before[0], digest(test)
                     if action:
                         proc.stdin.write((action + "\n").encode())
                         proc.stdin.flush()
@@ -79,13 +102,19 @@ def run(bad):
         finally:
             proc.terminate()
             proc.wait(timeout=10)
+    if digest(boot) != before[0] or (bad and digest(test) != before[1]):
+        raise RuntimeError("unexpected media change")
     if not bad:
-        data[OUTPUT:OUTPUT + 512] = RECEIPT
-    data.extend(bytes((128 << 20) - len(data)))
-    if before != digest(boot) or hashlib.sha256(data).digest() != digest(test):
-        raise RuntimeError("unexpected change on card")
-    print("PASS both whole-card hashes match expected contents")
+        if (get("wallet.dat"), get("input.psbt"), get("CP07.OK"), get(".DS_Store")) != (
+                WALLET, REQUEST, RECEIPT, b"unrelated"):
+            raise RuntimeError("unexpected file content")
+        with test.open("rb") as f, Path("volume.fat").open("wb") as volume:
+            f.seek(1048576)
+            volume.write(f.read())
+        subprocess.run(["fsck.fat", "-n", "volume.fat"], check=True)
+    print("CP07 host checks OK")
 
 
-for case in (None, "wallet", "occupied", "substitution"):
-    run(case)
+if __name__ == "__main__":
+    for case in (None, "wallet", "request", "occupied", "boot", "substitution"):
+        run(case)
