@@ -4,9 +4,9 @@ Single source of truth. No GitHub Projects or Issues required. Acceptance eviden
 
 | ID | Milestone | Status | Next action / evidence |
 |---|---|---|---|
-| CP-01 | M0 | Review | Review [32.1 source, signatures, checksums and ARMv6 constraints](docs/test-results/m0-32.1.md). Target feasibility remains unproven. |
-| CP-02 | M0 | Review | Review [13 unit tests and two macOS regtests and Linux CI passing](docs/test-results/m0-32.1.md), including isolation and PSBT v0 changes. |
-| CP-03 | M1 | Blocked | Await M0; ARMv6 binary and ABI/build evidence |
+| CP-01 | M0 | Done | Accepted in #1. See [32.1 source, signatures, checksums and ARMv6 constraints](docs/test-results/m0-32.1.md). Target feasibility remains unproven. |
+| CP-02 | M0 | Done | Accepted in #1. See [13 unit tests and two macOS regtests and Linux CI passing](docs/test-results/m0-32.1.md), including isolation and PSBT v0 changes. |
+| CP-03 | M1 | In progress | Build and inspect ARMv6 daemon and CLI under QEMU. |
 | CP-04 | M1 | Blocked | Await CP-03; actual Pi boot and memory data |
 | CP-05 | M1 | Blocked | Await CP-04; 1/10/50 input benchmark |
 | CP-06 | M2 | Blocked | Await M1; RAM filesystem including modules |
@@ -17,4 +17,4 @@ Single source of truth. No GitHub Projects or Issues required. Acceptance eviden
 | CP-11 | M4 | Blocked | Await M3; independent reproducibility |
 | CP-12 | M4 | Blocked | Await M3; human security review and release gate |
 
-Both branches are published. M0 requires human review before merge or M1.
+M0 reviewed and accepted by the maintainer (PR #1, merge c27ee01).

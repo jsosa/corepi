@@ -1,0 +1,29 @@
+name: ARMv6 feasibility
+on:
+  workflow_dispatch:
+  push:
+    branches: [m1-armv6-build]
+    paths: [scripts/build-armv6.sh, .github/workflows/armv6.yml]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-user ninja-build
+      - run: |
+          mkdir "$RUNNER_TEMP/cp03"
+          cd "$RUNNER_TEMP/cp03"
+          bash "$GITHUB_WORKSPACE/scripts/build-armv6.sh"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: armv6-evidence
+          path: ${{ runner.temp }}/cp03/evidence
+          retention-days: 30

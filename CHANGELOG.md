@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Record maintainer acceptance of M0 and add the CP-03 ARMv6 cross-build and emulator checks.
 - Verify the Bitcoin Core 32.1 source and host archives against eight release signatures. Document ARMv6 toolchain constraints and [M0 host results](docs/test-results/m0-32.1.md).
 - Isolate the version probe, create private per-node configs and request PSBT v0 explicitly. All 13 unit tests and two macOS regtest runs passed. Ubuntu 24.04 CI also passed unit and integration tests. M0 awaits review.
 
