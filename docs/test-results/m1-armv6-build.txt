@@ -1,0 +1,143 @@
+bitcoin-32.1.tar.gz: OK
+armv6-eabihf--glibc--stable-2026.08-1.tar.xz: OK
+arm-buildroot-linux-gnueabihf-g++.br_real (toolchains.bootlin.com 2026.08-1) 15.3.0
+GNU ld (GNU Binutils) 2.45.1
+cmake version 3.31.6
+qemu-arm version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+Target arm-buildroot-linux-gnueabihf, sysroot /home/runner/work/_temp/cp03/sdk/arm-buildroot-linux-gnueabihf/sysroot, flags -march=armv6 -marm -mfpu=vfp -mfloat-abi=hard
+/home/runner/work/_temp/cp03/bitcoin-32.1/depends/work/download/boost-1.91.0-1/boost-1.91.0-1-cmake.tar.gz.temp: OK
+/home/runner/work/_temp/cp03/bitcoin-32.1/depends/sources/boost-1.91.0-1-cmake.tar.gz: OK
+/home/runner/work/_temp/cp03/bitcoin-32.1/depends/work/download/sqlite-3500400/sqlite-autoconf-3500400.tar.gz.temp: OK
+/home/runner/work/_temp/cp03/bitcoin-32.1/depends/sources/sqlite-autoconf-3500400.tar.gz: OK
+C++ compiler... arm-buildroot-linux-gnueabihf-g++ -Os -march=armv6 -marm -mfpu=vfp -mfloat-abi=hard -pipe -std=c++20  -I/home/runner/work/_temp/cp03/bitcoin-32.1/depends/arm-buildroot-linux-gnueabihf/include -DSQLITE_DQS=0 -DSQLITE_DEFAULT_MEMSTATUS=0 -DSQLITE_OMIT_DEPRECATED -DSQLITE_OMIT_SHARED_CACHE -DSQLITE_OMIT_JSON -DSQLITE_LIKE_DOESNT_MATCH_BLOBS -DSQLITE_OMIT_DECLTYPE -DSQLITE_OMIT_PROGRESS_CALLBACK -DSQLITE_OMIT_AUTOINIT -DSQLITE_OMIT_LOAD_EXTENSION
+/home/runner/work/_temp/cp03/bitcoin-32.1/depends/work/build/arm-buildroot-linux-gnueabihf/sqlite/3500400-9062427d9ff/sqlite3.c:125565:9: warning: assignment discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+/home/runner/work/_temp/cp03/bitcoin-32.1/depends/work/build/arm-buildroot-linux-gnueabihf/sqlite/3500400-9062427d9ff/sqlite3.c:131583:15: warning: initialization discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+-- Found SQLite3: /home/runner/work/_temp/cp03/bitcoin-32.1/depends/arm-buildroot-linux-gnueabihf/include (found suitable version "3.50.4", minimum required is "3.7.17")
+Cross compiling ....................... TRUE, for Linux, arm
+  bitcoind ............................ ON
+  bitcoin-cli ......................... ON
+  wallet support ...................... ON
+Cross compiling ....................... TRUE, for Linux, arm
+C++ compiler .......................... GNU 15.3.0, /home/runner/work/_temp/cp03/sdk/bin/arm-buildroot-linux-gnueabihf-g++
+CMAKE_BUILD_TYPE ...................... MinSizeRel
+C++ compiler flags .................... -Os -march=armv6 -marm -mfpu=vfp -mfloat-abi=hard -Os -std=c++20 -fPIC -fno-extended-identifiers -fmacro-prefix-map=/home/runner/work/_temp/cp03/bitcoin-32.1/src=. -fstack-reuse=none -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3 -Wstack-protector -fstack-protector-all -fstack-clash-protection -Wall -Wextra -Wformat -Wformat-security -Wvla -Wredundant-decls -Wdate-time -Wduplicated-branches -Wduplicated-cond -Wlogical-op -Woverloaded-virtual -Wsuggest-override -Wimplicit-fallthrough -Wunreachable-code -Wbidi-chars=any -Wundef -Wleading-whitespace=spaces -Wtrailing-whitespace=any -Wno-unused-parameter
+Linker flags .......................... -Os -march=armv6 -marm -mfpu=vfp -mfloat-abi=hard -Os -fstack-reuse=none -fstack-protector-all -fstack-clash-protection -Wl,-z,relro -Wl,-z,now -Wl,-z,separate-code -fPIE -pie
+[288/320] Linking CXX executable bin/bitcoin-cli
+[320/320] Linking CXX executable bin/bitcoind
+267f111f8c8f80a5ea35070980dcd4d38675cdafb245716b35d98700a161858e  bitcoind
+bitcoind 10925980 bytes
+bitcoind: ELF 32-bit LSB pie executable, ARM, EABI5 version 1 (GNU/Linux), dynamically linked, interpreter /lib/ld-linux-armhf.so.3, for GNU/Linux 3.2.0, stripped
+64558749568b172bf37a0c6a66ee2254d34c58689e1cf6a26e83a5c19e5b0eed  bitcoin-cli
+bitcoin-cli 740388 bytes
+bitcoin-cli: ELF 32-bit LSB pie executable, ARM, EABI5 version 1 (GNU/Linux), dynamically linked, interpreter /lib/ld-linux-armhf.so.3, for GNU/Linux 3.2.0, stripped
+Bitcoin Core daemon version v32.1.0 bitcoind
+Bitcoin Core RPC client version v32.1.0
+PASS ARM1176 version smoke tests
+
+Unique SDK relocation and GCC diagnostic lines (duplicates omitted):
+/home/runner/work/_temp/cp03/bitcoin-32.1/src/bitcoin-cli.cpp:1181:13: warning: 'result' may be used uninitialized [-Wmaybe-uninitialized]
+/home/runner/work/_temp/cp03/bitcoin-32.1/src/bitcoin-cli.cpp:984:21: warning: 'result' may be used uninitialized [-Wmaybe-uninitialized]
+/home/runner/work/_temp/cp03/bitcoin-32.1/src/chainparams.cpp:36:36: warning: 'result' may be used uninitialized [-Wmaybe-uninitialized]
+/home/runner/work/_temp/cp03/bitcoin-32.1/src/dbwrapper.cpp:343:25: warning: 'result' may be used uninitialized [-Wmaybe-uninitialized]
+/home/runner/work/_temp/cp03/bitcoin-32.1/src/netbase.cpp:849:56: warning: 'result' may be used uninitialized [-Wmaybe-uninitialized]
+/home/runner/work/_temp/cp03/bitcoin-32.1/src/torcontrol.cpp:192:24: warning: 'result' may be used uninitialized [-Wmaybe-uninitialized]
+/home/runner/work/_temp/cp03/bitcoin-32.1/src/univalue/include/univalue.h:152:12: warning: 'result' may be used uninitialized [-Wmaybe-uninitialized]
+/home/runner/work/_temp/cp03/bitcoin-32.1/src/util/strencodings.h:188:12: warning: 'result' may be used uninitialized [-Wmaybe-uninitialized]
+/home/runner/work/_temp/cp03/sdk/arm-buildroot-linux-gnueabihf/include/c++/15.3.0/optional:1640:20: warning: 'result' may be used uninitialized [-Wmaybe-uninitialized]
+/home/runner/work/_temp/cp03/sdk/arm-buildroot-linux-gnueabihf/include/c++/15.3.0/optional:213:15: warning: 'result' may be used uninitialized [-Wmaybe-uninitialized]
+sed: can't read ./bin/aclocal-1.16: No such file or directory
+sed: can't read ./bin/aclocal: No such file or directory
+sed: can't read ./bin/autoconf: No such file or directory
+sed: can't read ./bin/autoheader: No such file or directory
+sed: can't read ./bin/autom4te: No such file or directory
+sed: can't read ./bin/automake-1.16: No such file or directory
+sed: can't read ./bin/automake: No such file or directory
+sed: can't read ./bin/autoreconf: No such file or directory
+sed: can't read ./bin/autoscan: No such file or directory
+sed: can't read ./bin/autoupdate: No such file or directory
+sed: can't read ./bin/gawkbug: No such file or directory
+sed: can't read ./bin/ifnames: No such file or directory
+sed: can't read ./bin/libtool: No such file or directory
+sed: can't read ./bin/libtoolize: No such file or directory
+sed: can't read ./bin/ncursesw6-config: No such file or directory
+sed: can't read ./bin/pydoc3.14: No such file or directory
+sed: can't read ./bin/python3.14-config: No such file or directory
+sed: can't read ./bin/yacc: No such file or directory
+sed: can't read ./lib/libexpat.la: No such file or directory
+sed: can't read ./lib/libffi.la: No such file or directory
+sed: can't read ./lib/libgmp.la: No such file or directory
+sed: can't read ./lib/libltdl.la: No such file or directory
+sed: can't read ./lib/libmpc.la: No such file or directory
+sed: can't read ./lib/libmpfr.la: No such file or directory
+sed: can't read ./lib/libpkgconf.la: No such file or directory
+sed: can't read ./lib/pkgconfig/expat.pc: No such file or directory
+sed: can't read ./lib/pkgconfig/gmp.pc: No such file or directory
+sed: can't read ./lib/pkgconfig/libffi.pc: No such file or directory
+sed: can't read ./lib/pkgconfig/libpkgconf.pc: No such file or directory
+sed: can't read ./lib/pkgconfig/mpc.pc: No such file or directory
+sed: can't read ./lib/pkgconfig/mpfr.pc: No such file or directory
+sed: can't read ./lib/pkgconfig/python-3.14-embed.pc: No such file or directory
+sed: can't read ./lib/pkgconfig/python-3.14.pc: No such file or directory
+sed: can't read ./lib/pkgconfig/zlib.pc: No such file or directory
+sed: can't read ./share/autoconf/autom4te.cfg: No such file or directory
+sed: can't read ./share/automake-1.16/Automake/Config.pm: No such file or directory
+sed: can't read ./share/awk/group.awk: No such file or directory
+sed: can't read ./share/awk/passwd.awk: No such file or directory
+
+bitcoind readelf excerpts:
+  Class:                             ELF32
+  Machine:                           ARM
+  Flags:                             0x5000400, Version5 EABI, hard-float ABI
+      [Requesting program interpreter: /lib/ld-linux-armhf.so.3]
+ 0x00000001 (NEEDED)                     Shared library: [libatomic.so.1]
+ 0x00000001 (NEEDED)                     Shared library: [libstdc++.so.6]
+ 0x00000001 (NEEDED)                     Shared library: [libm.so.6]
+ 0x00000001 (NEEDED)                     Shared library: [libgcc_s.so.1]
+ 0x00000001 (NEEDED)                     Shared library: [libc.so.6]
+ 0x00000001 (NEEDED)                     Shared library: [ld-linux-armhf.so.3]
+ 0x6ffffffb (FLAGS_1)                    Flags: NOW PIE
+  Tag_CPU_name: "6KZ"
+  Tag_CPU_arch: v6KZ
+  Tag_ARM_ISA_use: Yes
+  Tag_THUMB_ISA_use: Thumb-1
+  Tag_FP_arch: VFPv2
+  Tag_ABI_PCS_wchar_t: 4
+  Tag_ABI_FP_rounding: Needed
+  Tag_ABI_FP_denormal: Needed
+  Tag_ABI_FP_exceptions: Needed
+  Tag_ABI_FP_number_model: IEEE 754
+  Tag_ABI_align_needed: 8-byte
+  Tag_ABI_align_preserved: 8-byte, except leaf SP
+  Tag_ABI_enum_size: int
+  Tag_ABI_VFP_args: VFP registers
+  Tag_CPU_unaligned_access: v6
+  Tag_Virtualization_use: TrustZone
+
+bitcoin-cli readelf excerpts:
+  Class:                             ELF32
+  Machine:                           ARM
+  Flags:                             0x5000400, Version5 EABI, hard-float ABI
+      [Requesting program interpreter: /lib/ld-linux-armhf.so.3]
+ 0x00000001 (NEEDED)                     Shared library: [libatomic.so.1]
+ 0x00000001 (NEEDED)                     Shared library: [libstdc++.so.6]
+ 0x00000001 (NEEDED)                     Shared library: [libm.so.6]
+ 0x00000001 (NEEDED)                     Shared library: [libgcc_s.so.1]
+ 0x00000001 (NEEDED)                     Shared library: [libc.so.6]
+ 0x00000001 (NEEDED)                     Shared library: [ld-linux-armhf.so.3]
+ 0x6ffffffb (FLAGS_1)                    Flags: NOW PIE
+  Tag_CPU_name: "6KZ"
+  Tag_CPU_arch: v6KZ
+  Tag_ARM_ISA_use: Yes
+  Tag_THUMB_ISA_use: Thumb-1
+  Tag_FP_arch: VFPv2
+  Tag_ABI_PCS_wchar_t: 4
+  Tag_ABI_FP_rounding: Needed
+  Tag_ABI_FP_denormal: Needed
+  Tag_ABI_FP_exceptions: Needed
+  Tag_ABI_FP_number_model: IEEE 754
+  Tag_ABI_align_needed: 8-byte
+  Tag_ABI_align_preserved: 8-byte, except leaf SP
+  Tag_ABI_enum_size: int
+  Tag_ABI_VFP_args: VFP registers
+  Tag_CPU_unaligned_access: v6
+  Tag_Virtualization_use: TrustZone
