@@ -16,7 +16,7 @@ pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 for i in {1..240}; do
     if grep -q 'CP04 PASS' console.txt; then
-        grep -E 'CP04|MemTotal=|SwapTotal=|RPC ready|VmRSS=' console.txt
+        grep -E 'CP04|MemTotal=|SwapTotal=|RPC ready|VmRSS=|Test clock' console.txt | uniq
         exit 0
     fi
     if ! kill -0 "$pid" || grep -Eq 'CP04 FAIL|Kernel panic|Internal error:' console.txt; then break; fi

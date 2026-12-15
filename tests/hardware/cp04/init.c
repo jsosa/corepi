@@ -124,6 +124,7 @@ int main(void) {
     node = fork();
     if (node < 0) finish("FAIL fork");
     if (!node) {
+        silence();
         execl("/bitcoind", "bitcoind", "-regtest", "-datadir=/run", "-disablewallet",
               "-server=1", "-rpcbind=127.0.0.1", "-rpcallowip=127.0.0.1",
               "-networkactive=0", "-listen=0", "-dnsseed=0", "-discover=0",
