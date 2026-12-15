@@ -25,4 +25,4 @@ Use spare microSD cards, not your existing Raspberry Pi boot card. Do not use yo
 | Lock/unload; reboot confirms no working wallet persisted | | |
 | Cancel, malformed PSBT and insufficient memory handling | | |
 
-Record sanitized output only; never upload actual wallet files or passphrases. Attach result to the relevant GitHub issue. Distinguish observed results from assumptions.
+Record sanitized output only; never upload actual wallet files or passphrases. Save a sanitized report under tests/hardware/ and link the relevant task in TASKS.md. Distinguish observed results from assumptions.

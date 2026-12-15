@@ -7,5 +7,10 @@ wallet.dat
 *.img.xz
 *.log
 .env
-build/
+/build-output/
 out/
+__pycache__/
+*.py[cod]
+.cookie
+*.bak
+*.wallet
