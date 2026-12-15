@@ -8,8 +8,10 @@ Run unmodified upstream Bitcoin Core (`bitcoind`) in a minimal RAM-resident Linu
 ## Proposed workflow
 1. Create and encrypt a descriptor wallet on an independent offline Bitcoin Core installation; back it up with native wallet tools.
 2. Boot the Pi using a verified OS card. Once all dependencies are in RAM and the card is unmounted, remove it.
-3. Insert a dedicated wallet card; import an encrypted wallet backup into RAM, then unmount and remove the card.
-4. Insert a separate transaction card with a PSBT from an online watch-only coordinator. Review all inputs, outputs, ownership/change, fees and sighash policy before unlocking/signing. Export only intended signed transaction data. Lock and unload the wallet, then shut down.
+3. Insert shared Card B. Import the encrypted wallet backup from its read-only wallet partition and the unsigned PSBT from its transaction partition into RAM. Unmount and remove B.
+4. Review inputs, outputs, ownership, change, fees and sighash policy before unlocking or signing. Relock and unload the wallet. Revalidate B before exporting only the approved signed PSBT to the transaction partition. Sync, close, verify and shut down.
+
+This is the target workflow. The [shared-card transport test](docs/cp07-shared.md) uses public dummy files only. An online computer can copy or replace the encrypted wallet on B. Keep an independent offline backup and read the [security trade-off](docs/decisions/0003-shared-card.md).
 
 ## Development
 
@@ -42,4 +44,4 @@ Optional `--tmp-root /dev/shm` uses RAM on Linux when sufficient space is availa
 
 [CP-06 RAM boot](docs/cp06-ram.md) checks a wallet-disabled regtest node after removal of the disposable boot card. Wait for the removal prompt and leave the slot empty.
 
-[CP-07 two-card rehearsal](docs/cp07-rehearsal.md) tests repeated read-only imports of a public dummy file on one spare card. Full CP-07 requires a third card.
+[CP-07 two-card rehearsal](docs/cp07-rehearsal.md) tests repeated read-only imports of a public dummy file on one spare card. The [shared-card test](docs/cp07-shared.md) adds a synthetic export with the same two cards.

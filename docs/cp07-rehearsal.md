@@ -1,4 +1,6 @@
-# CP-07 · Two-card rehearsal
+# CP-07 · Original read-only rehearsal
+
+Historical procedure for commit `11c00e7`. Use the [shared-card procedure](cp07-shared.md) for the current build.
 
 Use the existing CP-06 Waveshare boot card **A** and one expendable
 microSD **B**. Label them before starting. This test only copies a
@@ -45,6 +47,4 @@ the bytes and disk activity before requesting removal and verifies the RAM
 copy and a fresh local RPC with the slot empty. On failure, PID 1 may
 retain a read-only mount until power-off.
 
-This rehearsal exercises no signing or export. The full CP-07 test still
-requires separate boot, wallet and transaction media, controlled export,
-sync, unmount and checks for unexpected changes.
+This rehearsal exercises no signing or export.
