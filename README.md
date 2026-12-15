@@ -35,3 +35,5 @@ Optional `--tmp-root /dev/shm` uses RAM on Linux when sufficient space is availa
 ## M1 hardware feasibility
 
 [CP-04 boot test](docs/cp04-boot.md) uses a disposable microSD and prints boot and memory measurements. The experimental test image disables wallets. No real funds or wallet media.
+
+[CP-05 signing benchmark](docs/cp05-signing.md) runs automatically from a separate disposable test archive. It creates its own encrypted regtest wallet in RAM. Keep real wallets and funds away from the device.

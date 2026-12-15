@@ -9,7 +9,6 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 DIGESTS = HERE.parents[1] / "tests/hardware/cp04/firmware.sha256"
-IMAGE = Path("corepi-cp04.img")
 OFFSET = 2048
 SECTORS = 128 * 2048 - OFFSET
 
@@ -21,7 +20,9 @@ def digest(path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--waveshare13", action="store_true", help="Enable SKU 14972 on GPIO")
+    parser.add_argument("--cp05", action="store_true", help="Package the disposable signing benchmark")
     args = parser.parse_args()
+    image_path = Path("corepi-cp05.img" if args.cp05 else "corepi-cp04.img")
     config = HERE
     if args.waveshare13:
         config = Path("waveshare13")
@@ -56,13 +57,13 @@ def main():
         struct.pack_into("<B3sB3sII", mbr, 446, 0x80, bytes([0, 1, 1]), 0x0c,
                          bytes([63, 32, 127]), OFFSET, SECTORS)
         mbr[510:] = b"\x55\xaa"
-        with IMAGE.open("xb") as dest, fat.open("rb") as source:
+        with image_path.open("xb") as dest, fat.open("rb") as source:
             dest.write(mbr)
             dest.seek(OFFSET * 512)
             shutil.copyfileobj(source, dest)
-        if IMAGE.stat().st_size != 128 * 1024 * 1024:
+        if image_path.stat().st_size != 128 * 1024 * 1024:
             raise ValueError("unexpected image size")
-        with IMAGE.open("rb") as image:
+        with image_path.open("rb") as image:
             sector = image.read(512)
             if sector[510:] != b"\x55\xaa" or sector[450] != 0x0c:
                 raise ValueError("invalid MBR")
@@ -71,16 +72,16 @@ def main():
             bpb = image.read(512)
             if (bpb[82:90] != b"FAT32   " or bpb[510:] != b"\x55\xaa"
                     or struct.unpack_from("<II", bpb, 28) != (start, length)
-                    or (start + length) * 512 != IMAGE.stat().st_size):
+                    or (start + length) * 512 != image_path.stat().st_size):
                 raise ValueError("partition and FAT32 metadata disagree")
         for path in files:
             copy = Path(folder) / path.name
-            subprocess.run(["mcopy", "-i", f"{IMAGE}@@{OFFSET * 512}",
+            subprocess.run(["mcopy", "-i", f"{image_path}@@{OFFSET * 512}",
                             "::/" + path.name, copy], check=True)
             if digest(copy) != digest(path):
                 raise ValueError(f"image readback failed for {path.name}")
             print("OK", path.name)
-    print(digest(IMAGE), IMAGE)
+    print(digest(image_path), image_path)
 
 
 if __name__ == "__main__":

@@ -6,8 +6,12 @@ probe="$here/../../tests/hardware/cp04"
 run=${1:?Specify the successful Pi Zero boot probe run ID}
 expected=${2:?Specify its uncompressed newc SHA-256 from the assembly log}
 [[ "$run" =~ ^[0-9]+$ && "$expected" =~ ^[0-9a-f]{64}$ ]] || exit 1
+artifact=cp04-test-executables
+for option in "${@:3}"; do
+    if [[ "$option" == --cp05 ]]; then artifact=cp05-test-executables; fi
+done
 mkdir boot sdk
-gh run download "$run" --repo jsosa/corepi -n cp04-test-executables -D programs
+gh run download "$run" --repo jsosa/corepi -n "$artifact" -D programs
 firmware=12eeaa12865869b07db760f4bbb7507ec6f1976c
 while read -r digest name; do
     curl -fsSL --retry 3 --proto '=https' \
