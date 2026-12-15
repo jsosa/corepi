@@ -96,7 +96,7 @@ int main(void) {
     setbuf(stdout, NULL);
     if (mount("proc", "/proc", "proc", 0, NULL) ||
         mount("devtmpfs", "/dev", "devtmpfs", 0, NULL) ||
-        mount("tmpfs", "/run", "tmpfs", MS_NOSUID|MS_NODEV|MS_NOEXEC, "size=64M,mode=0700"))
+        mount("tmpfs", "/run", "tmpfs", MS_NOSUID|MS_NODEV|MS_NOEXEC, "size=128M,mode=0700"))
         finish("FAIL RAM mounts");
     serial = open("/dev/ttyAMA0", O_WRONLY|O_NOCTTY|O_CLOEXEC|O_NONBLOCK);
     struct utsname u;
@@ -113,11 +113,17 @@ int main(void) {
     long avail = metric("/proc/meminfo", "MemAvailable:");
     report("MemTotal=%ld MemAvailable=%ld KiB\n", total, avail);
     report("SwapTotal=0 KiB interfaces=lo Core=32.1 regtest\n");
+    // Pi Zero has no battery-backed RTC. Keep the fresh regtest chain
+    // later than genesis without requiring a network time source.
+    struct timespec floor_time = {.tv_sec = 1767225600};
+    if (time(NULL) < floor_time.tv_sec) {
+        if (clock_settime(CLOCK_REALTIME, &floor_time)) finish("FAIL clock floor");
+        report("Test clock floor applied (2026-01-01 UTC)\n");
+    }
     long long start = now_ms();
     node = fork();
     if (node < 0) finish("FAIL fork");
     if (!node) {
-        silence();
         execl("/bitcoind", "bitcoind", "-regtest", "-datadir=/run", "-disablewallet",
               "-server=1", "-rpcbind=127.0.0.1", "-rpcallowip=127.0.0.1",
               "-networkactive=0", "-listen=0", "-dnsseed=0", "-discover=0",
@@ -129,7 +135,9 @@ int main(void) {
     char path[64];
     snprintf(path, sizeof path, "/proc/%d/status", node);
     while (!rpc_ready()) {
-        if (waitpid(node, NULL, WNOHANG) == node) {
+        int status;
+        if (waitpid(node, &status, WNOHANG) == node) {
+            report("Core wait status=%d\n", status);
             node = 0;
             finish("FAIL Core exited");
         }
