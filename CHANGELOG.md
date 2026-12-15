@@ -2,7 +2,7 @@
 
 ## Unreleased
 - Verify the Bitcoin Core 32.1 source and host archives against eight release signatures. Document ARMv6 toolchain constraints and [M0 host results](docs/test-results/m0-32.1.md).
-- Isolate the version probe, create private per-node configs and request PSBT v0 explicitly. All 13 unit tests and two macOS regtest runs passed. M0 awaits review.
+- Isolate the version probe, create private per-node configs and request PSBT v0 explicitly. All 13 unit tests and two macOS regtest runs passed. Ubuntu 24.04 CI also passed unit and integration tests. M0 awaits review.
 
 ## Earlier development
 - Initialise corepi from starter files. Repository-local task tracking, MIT licence and development/security guidance. No firmware or hardware tests yet.

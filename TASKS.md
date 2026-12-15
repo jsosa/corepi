@@ -5,7 +5,7 @@ Single source of truth. No GitHub Projects or Issues required. Acceptance eviden
 | ID | Milestone | Status | Next action / evidence |
 |---|---|---|---|
 | CP-01 | M0 | Review | Review [32.1 source, signatures, checksums and ARMv6 constraints](docs/test-results/m0-32.1.md). Target feasibility remains unproven. |
-| CP-02 | M0 | Review | Review [13 unit tests and two passing macOS regtests](docs/test-results/m0-32.1.md), including isolation and PSBT v0 changes. |
+| CP-02 | M0 | Review | Review [13 unit tests and two macOS regtests and Linux CI passing](docs/test-results/m0-32.1.md), including isolation and PSBT v0 changes. |
 | CP-03 | M1 | Blocked | Await M0; ARMv6 binary and ABI/build evidence |
 | CP-04 | M1 | Blocked | Await CP-03; actual Pi boot and memory data |
 | CP-05 | M1 | Blocked | Await CP-04; 1/10/50 input benchmark |
