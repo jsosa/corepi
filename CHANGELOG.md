@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add the CP-04 Pi Zero v1.3 regtest boot probe, QEMU boot check and local Raspberry Pi Imager packaging. Physical measurements remain outstanding.
 - Record maintainer acceptance of M0 and add the CP-03 ARMv6 cross-build and emulator checks.
 - Cross-build wallet-enabled Core 32.1 and CLI. Both stripped ARMv6KZ executables passed [QEMU ARM1176 version checks](docs/test-results/m1-armv6.md). No hardware tests performed.
 - Verify the Bitcoin Core 32.1 source and host archives against eight release signatures. Document ARMv6 toolchain constraints and [M0 host results](docs/test-results/m0-32.1.md).

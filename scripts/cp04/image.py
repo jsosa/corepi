@@ -1,0 +1,74 @@
+"""Create a 128 MiB MBR image from a tested probe. Never open a block device."""
+import hashlib
+from pathlib import Path
+import shutil
+import struct
+import subprocess
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+DIGESTS = HERE.parents[1] / "tests/hardware/cp04/firmware.sha256"
+IMAGE = Path("corepi-cp04.img")
+OFFSET = 2048
+SECTORS = 128 * 2048 - OFFSET
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main():
+    files = [HERE / "config.txt", HERE / "cmdline.txt", Path("boot/probe.gz")]
+    for line in DIGESTS.read_text().splitlines():
+        expected, name = line.split()
+        path = Path("boot") / name
+        if digest(path) != expected:
+            raise ValueError(f"unexpected firmware hash for {name}")
+        files.append(path)
+
+    with tempfile.TemporaryDirectory() as folder:
+        fat = Path(folder) / "boot.fat"
+        with fat.open("xb") as partition:
+            partition.truncate(SECTORS * 512)
+        subprocess.run(["mformat", "-i", fat, "-F", "-h", "64", "-s", "32",
+                        "-H", str(OFFSET), "-T", str(SECTORS), "-v", "COREPI", "::"], check=True)
+        subprocess.run(["mcopy", "-i", fat, *files, "::/"], check=True)
+        if shutil.which("fsck.fat"):
+            subprocess.run(["fsck.fat", "-n", fat], check=True)
+        elif shutil.which("fsck_msdos"):
+            subprocess.run(["fsck_msdos", "-n", fat], check=True)
+
+        # FAT32 LBA, first cylinder 1, final cylinder 127 at 64 heads x 32 sectors.
+        mbr = bytearray(512)
+        struct.pack_into("<B3sB3sII", mbr, 446, 0x80, bytes([0, 1, 1]), 0x0c,
+                         bytes([63, 32, 127]), OFFSET, SECTORS)
+        mbr[510:] = b"\x55\xaa"
+        with IMAGE.open("xb") as dest, fat.open("rb") as source:
+            dest.write(mbr)
+            dest.seek(OFFSET * 512)
+            shutil.copyfileobj(source, dest)
+        if IMAGE.stat().st_size != 128 * 1024 * 1024:
+            raise ValueError("unexpected image size")
+        with IMAGE.open("rb") as image:
+            sector = image.read(512)
+            if sector[510:] != b"\x55\xaa" or sector[450] != 0x0c:
+                raise ValueError("invalid MBR")
+            start, length = struct.unpack_from("<II", sector, 454)
+            image.seek(start * 512)
+            bpb = image.read(512)
+            if (bpb[82:90] != b"FAT32   " or bpb[510:] != b"\x55\xaa"
+                    or struct.unpack_from("<II", bpb, 28) != (start, length)
+                    or (start + length) * 512 != IMAGE.stat().st_size):
+                raise ValueError("partition and FAT32 metadata disagree")
+        for path in files:
+            copy = Path(folder) / path.name
+            subprocess.run(["mcopy", "-i", f"{IMAGE}@@{OFFSET * 512}",
+                            "::/" + path.name, copy], check=True)
+            if digest(copy) != digest(path):
+                raise ValueError(f"image readback failed for {path.name}")
+            print("OK", path.name)
+    print(digest(IMAGE), IMAGE)
+
+
+if __name__ == "__main__":
+    main()

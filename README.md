@@ -31,3 +31,7 @@ python3 tests/m0_regtest.py --bitcoind /absolute/path/to/verified/bitcoind
 ```
 
 Optional `--tmp-root /dev/shm` uses RAM on Linux when sufficient space is available. This is a host test, not proof of the final RAM-only runtime. See [M0 evidence](docs/test-results/m0-32.1.md). The fixture is PSBT v0 with one native SegWit input, not a general transaction review implementation. CI runs unit tests on every push/PR; manual integration dispatch needs an independently authenticated archive digest. No mainnet operations or firmware releases are enabled.
+
+## M1 hardware feasibility
+
+[CP-04 boot test](docs/cp04-boot.md) uses a disposable microSD and prints boot and memory measurements. The experimental test image disables wallets. No real funds or wallet media.
