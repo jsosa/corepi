@@ -41,3 +41,5 @@ Optional `--tmp-root /dev/shm` uses RAM on Linux when sufficient space is availa
 ## M2 RAM boot and removable media
 
 [CP-06 RAM boot](docs/cp06-ram.md) checks a wallet-disabled regtest node after removal of the disposable boot card. Wait for the removal prompt and leave the slot empty.
+
+[CP-07 two-card rehearsal](docs/cp07-rehearsal.md) tests repeated read-only imports of a public dummy file on one spare card. Full CP-07 requires a third card.
