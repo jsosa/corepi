@@ -50,13 +50,25 @@ static void keypad(int cursor, int count) {
     }
 }
 
+#ifdef CP10
+#include "../cp10/review.h"
+#include "../cp10/screens.h"
+enum { ENTRY=4, CONFIRM=5 };
+static const char *review(const Review *addr, char code[5], int retry) {
+#else
+enum { ENTRY=2, CONFIRM=3 };
 static const char *review(const char *addr, char code[5], int retry) {
     if (strlen(addr)!=44 || strncmp(addr,"bcrt1q",6) ||
         strspn(addr,"abcdefghijklmnopqrstuvwxyz0123456789")!=44) return "ADDRESS FORMAT";
+#endif
     int step=0, count=0, cursor=0;
     for (;;) {
         clear_entry(code);
         count=cursor=0;
+#ifdef CP10
+        if (step<ENTRY) {
+            show_review(addr,step,retry);
+#else
         if (step==0) {
             page(retry ? "WRONG CODE  RETRY" : "RECIPIENT  1 OF 2");
             line(3,MUTED," SEND TO");
@@ -73,7 +85,8 @@ static const char *review(const char *addr, char code[5], int retry) {
             line(8,MUTED," 1 INPUT   1 OUTPUT");
             line(10,GREEN," 1 ENTER CODE");
             line(11,MUTED," 2 BACK    3 CANCEL");
-        } else if (step==2) {
+#endif
+        } else if (step==ENTRY) {
             page("TEST CODE  4 DIGITS");
             line(9,WHITE," PRESS STICK TO ADD");
             line(10,MUTED," 2 DELETE OR BACK");
@@ -83,21 +96,21 @@ static const char *review(const char *addr, char code[5], int retry) {
             return "BAD PAGE";
         }
         for (;;) {
-            if (step==2) keypad(cursor,count);
-            int k=event(step==3);
+            if (step==ENTRY) keypad(cursor,count);
+            int k=event(step==CONFIRM);
             const char *stop=aborted(k);
             if (stop) return stop;
             if (k==BACK) {
-                if (count && step==2) { code[--count]=0; continue; }
+                if (count && step==ENTRY) { code[--count]=0; continue; }
                 if (step) { step--; break; }
             }
-            if (step<2 && k==NEXT) { step++; retry=0; break; }
-            if (step==3 && k==HELD) {
+            if (step<ENTRY && k==NEXT) { step++; retry=0; break; }
+            if (step==CONFIRM && k==HELD) {
                 page("SIGNING");
                 line(5,ORANGE," KEEP SLOT EMPTY");
                 return NULL;
             }
-            if (step!=2) continue;
+            if (step!=ENTRY) continue;
             if (k==directions[0] && cursor>=3) cursor-=3;
             if (k==directions[1] && cursor<7) cursor+=3;
             if (k==directions[2] && cursor%3) cursor--;
@@ -105,10 +118,16 @@ static const char *review(const char *addr, char code[5], int retry) {
             if (k==CLICK && count<4) {
                 code[count++]='0'+(cursor+1)%10;
                 if (count==4) {
-                    step=3;
+                    step=CONFIRM;
                     page("CONFIRM SIGNING");
+#ifdef CP10
+                    line(2,MUTED," WALLET DEBIT");
+                    line(3,WHITE," %s BTC",addr->debit);
+                    line(4,WHITE," FEE %u SAT",addr->fee_sat);
+#else
                     line(3,WHITE," TOTAL 50 BTC");
                     line(4,WHITE," FEE 10000 SAT");
+#endif
                     line(6,ORANGE," HOLD KEY1 FOR 2S");
                     line(7,MUTED," SHORT TAP IGNORED");
                     line(10,MUTED," 2 REENTER CODE");

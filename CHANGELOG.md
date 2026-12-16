@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Record CP-09 acceptance and add CP-10 regtest review of two recipients, verified change, fees and wallet debit.
 - The Pi Zero operator confirmed CP-09 cancellation, idle timeout, short-press protection and wrong-code recovery. The joystick was responsive and the recipient address was easy to read.
 - [CP-09 on Pi Zero](tests/hardware/cp09-pi-zero-2026-12-16.md) displayed upright text with the joystick on the left and reported a successful signed export and wallet unload. An independent Core node verified the transaction and 10,000 sat fee.
 - Record CP-08 acceptance and add a rotated CP-09 regtest interface with joystick calibration, transaction review, masked test code entry and hold-to-sign.

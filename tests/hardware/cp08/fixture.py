@@ -66,12 +66,13 @@ def read_signed(path):
 def verify(binary, tmp, path):
     policy = json.loads(Path("policy.json").read_text())
     blocks = json.loads(Path("blocks.json").read_text())
-    require(len(blocks) == 101, "block count")
+    height = 102 if "outputs" in policy else 101
+    require(len(blocks) == height, "block count")
     signed = read_signed(path)
     with Node(binary, tmp / "independent") as core:
         for block in blocks:
             require(core.rpc("submitblock", [block]) is None, "block replay")
-        require(core.rpc("getblockcount") == 101 and not core.rpc("listwallets"), "verifier")
+        require(core.rpc("getblockcount") == height and not core.rpc("listwallets"), "verifier")
         original = core.rpc("decodepsbt", [policy["psbt"]])
         result = core.rpc("decodepsbt", [signed])
         require(result["psbt_version"] == 0 and result["tx"] == original["tx"], "tx changed")
@@ -83,7 +84,7 @@ def verify(binary, tmp, path):
         require(verdict["allowed"] and verdict["fees"]["base"] == Decimal("0.0001")
                 and not core.rpc("getrawmempool"), "signature or fee")
         core.assert_isolated()
-    print("PASS CP08 independent acceptance, fee 10000 sat, no broadcast")
+    print("PASS", "CP10" if height == 102 else "CP08", "independent acceptance, fee 10000 sat, no broadcast")
 
 
 def main():

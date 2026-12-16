@@ -2,7 +2,7 @@
 set -euo pipefail
 here=$(dirname "$(realpath "$0")")
 test_id=${1:-CP04}
-[[ $test_id == CP04 || $test_id == CP05 || $test_id == CP06 || $test_id == CP07 || $test_id == CP08 || $test_id == CP09 || $test_id == CP09_SCRIPT ]] || exit 1
+[[ $test_id == CP04 || $test_id == CP05 || $test_id == CP06 || $test_id == CP07 || $test_id == CP08 || $test_id == CP09 || $test_id == CP09_SCRIPT || $test_id == CP10 || $test_id == CP10_SCRIPT ]] || exit 1
 cd boot
 for f in kernel.img bcm2708-rpi-zero.dtb; do
     curl -fsSLO --retry 3 --proto '=https' "https://raw.githubusercontent.com/raspberrypi/firmware/12eeaa12865869b07db760f4bbb7507ec6f1976c/boot/$f"
@@ -11,7 +11,7 @@ done
 # QEMU raspi0 lacks the physical power-management block.
 cp bcm2708-rpi-zero.dtb emulated.dtb
 fdtput -t s emulated.dtb /soc/watchdog@7e100000 status disabled
-if [[ $test_id == CP09 || $test_id == CP09_SCRIPT ]]; then
+if [[ $test_id == CP09 || $test_id == CP09_SCRIPT || $test_id == CP10 || $test_id == CP10_SCRIPT ]]; then
     exec python3 "$here/../cp08/emulate.py" "$test_id"
 fi
 if [[ $test_id == CP08 ]]; then
