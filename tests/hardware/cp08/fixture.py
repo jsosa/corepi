@@ -10,7 +10,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from m0_regtest import Node, require, RpcError, Failure
+from m0_regtest import Node, require, Failure
 
 # Public, intentionally insecure label for this throwaway test only.
 LABEL = "CP08 disposable regtest only"
@@ -54,16 +54,20 @@ def prepare(binary, tmp):
     print("PASS CP08 isolated fixture, encrypted backup, 101 blocks, PSBT v0")
 
 
-def verify(binary, tmp, path):
-    policy = json.loads(Path("policy.json").read_text())
-    blocks = json.loads(Path("blocks.json").read_text())
-    require(len(blocks) == 101, "block count")
+def read_signed(path):
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(fd, "rb") as f:
         require(stat.S_ISREG(os.fstat(fd).st_mode), "result type")
         raw = f.read(16385)
     require(0 < len(raw) <= 16384, "result size")
-    signed = raw.decode("ascii")
+    return raw.decode("ascii")
+
+
+def verify(binary, tmp, path):
+    policy = json.loads(Path("policy.json").read_text())
+    blocks = json.loads(Path("blocks.json").read_text())
+    require(len(blocks) == 101, "block count")
+    signed = read_signed(path)
     with Node(binary, tmp / "independent") as core:
         for block in blocks:
             require(core.rpc("submitblock", [block]) is None, "block replay")

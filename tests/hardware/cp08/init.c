@@ -93,7 +93,9 @@ int main(void) {
     long avail = metric("/proc/meminfo", "MemAvailable:");
     require(peak > 0 && avail > 0, "FAIL memory");
     report("CP08 SIGNED LOCKED UNLOADED\n");
-    line(5, 0xffff, " SIGNED %lld MS", now_ms()-start);
+    long long total = now_ms()-start;
+    report("Metrics stage_ms=%lld peak_kib=%ld avail_kib=%ld\n", total, peak, avail);
+    line(5, 0xffff, " SIGNED %lld MS", total);
     line(6, 0xffff, " LOCKED UNLOADED");
     line(7, 0xffff, " PEAK %ld KIB", peak);
     line(8, 0xffff, " AVAIL %ld KIB", avail);

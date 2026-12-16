@@ -21,9 +21,9 @@ remove = ("REMOVE CARD B", "eject -f bootcard")
 start = [("CLEAN BOOT", None), ("REMOVE BOOT SD", remove[1]), insert]
 
 
-def run(case, tail):
-    if not guest("CP08", start + tail, case, 0):
-        guest("CP08", start + tail, case, 1)
+def run(case, tail, callback=None):
+    if not guest("CP08", start + tail, case, 0, callback):
+        guest("CP08", start + tail, case, 1, callback)
     if digest(boot) != boot_hash:
         raise RuntimeError("boot changed")
 
@@ -34,15 +34,31 @@ if get("wallet.dat") != wallet or get("input.psbt") != request or get(".DS_Store
 Path("export.psbt").write_bytes(get("signed.psbt"))
 verify = [sys.executable, str(here / "fixture.py"), "--bitcoind", "host/bin/bitcoind", "--verify"]
 subprocess.run(verify + ["boot/export.psbt"], cwd="..", check=True)
-if subprocess.run(verify + ["Card-B/input.psbt"], cwd="..", stdout=subprocess.DEVNULL).returncode == 0:
+negative = subprocess.run(verify + ["Card-B/input.psbt"], cwd="..", stdout=subprocess.PIPE)
+if negative.returncode != 1 or negative.stdout.strip() != b"FAIL CP08 incomplete":
     raise RuntimeError("unsigned accepted")
 before = digest(card)
 run("reboot", [("FAIL signed exists", None)])
 if before != digest(card):
     raise RuntimeError("existing output changed")
+prepare(card, None)
+put("wallet.dat", wallet)
 put("input.psbt", request[:-1] + bytes([request[-1] ^ 1]))
 before = digest(card)
 run("changed", [("FAIL wrong pair", None)])
 if before != digest(card):
     raise RuntimeError("invalid input changed")
+put("input.psbt", request)
+changed = []
+
+
+def swap(row):
+    if row == "CP08 SIGNED LOCKED UNLOADED":
+        put("wallet.dat", wallet[:-1] + bytes([wallet[-1] ^ 1]))
+        changed.append(digest(card))
+
+
+run("swap", [remove, ("SIGNED LOCKED UNLOADED", None), insert, ("FAIL wrong pair", None)], swap)
+if changed != [digest(card)]:
+    raise RuntimeError("substituted wallet card changed")
 print("CP08 host checks OK")

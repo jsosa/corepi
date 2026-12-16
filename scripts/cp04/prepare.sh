@@ -4,12 +4,12 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 probe="$here/../../tests/hardware/cp04"
 run=${1:?Specify the successful Pi Zero boot probe run ID}
-expected=${2:?Specify its uncompressed newc SHA-256 from the assembly log}
+expected=${2:?Specify CI newc SHA-256 or CP08 common SHA-256}
 [[ "$run" =~ ^[0-9]+$ && "$expected" =~ ^[0-9a-f]{64}$ ]] || exit 1
 task=cp04
 for option in "${@:3}"; do
     case "$option" in
-        --cp05|--cp06|--cp07)
+        --cp05|--cp06|--cp07|--cp08)
             [[ "$task" == cp04 ]] || exit 1
             task=${option#--} ;;
         --waveshare13) ;;
@@ -33,15 +33,20 @@ sysroot="${archive%.tar.xz}/arm-buildroot-linux-gnueabihf/sysroot"
 tar xf "$archive" -C sdk --strip-components 1 \
     "$sysroot"/lib/{ld-linux-armhf.so.3,libatomic.so.1,libatomic.so.1.2.0,libc.so.6,libgcc_s.so.1,libm.so.6} \
     "$sysroot"/usr/lib/{libstdc++.so.6,libstdc++.so.6.0.34}
-if [[ "$task" == cp06 || "$task" == cp07 ]]; then
+if [[ "$task" == cp06 || "$task" == cp07 || "$task" == cp08 ]]; then
     if [[ "$task" == cp07 ]]; then
         python3 "$probe/../cp07/fixture.py"
     fi
     bash "$probe/../cp06/modules.sh"
-    python3 "$probe/pack.py" "--$task"
+    python3 "$probe/pack.py" "--$task" | tee archive.txt
 else
     python3 "$probe/pack.py"
 fi
-actual=$(gzip -dc boot/probe.gz | shasum -a 256 | awk '{print $1}')
+if [[ "$task" == cp08 ]]; then
+    actual=$(awk '/^CP08 common SHA256 /{print $4}' archive.txt)
+    [[ $(gzip -dc boot/probe.gz | shasum -a 256 | awk '{print $1}') == "$(awk '/^Uncompressed newc SHA256 /{print $4}' archive.txt)" ]] || exit 1
+else
+    actual=$(gzip -dc boot/probe.gz | shasum -a 256 | awk '{print $1}')
+fi
 [[ "$actual" == "$expected" ]] || { echo 'CI archive mismatch' >&2; exit 1; }
 python3 "$here/image.py" "${@:3}"
