@@ -1,0 +1,15 @@
+[bitcoin]
+version = "32.1"
+source_sha256 = "a5f2f61e32cf7f790641c9ec306a3c88ca7b5a556946956b1f35ffd7e27813f9"
+linux_host_sha256 = "61545c17c3120fb7412f896d248b11993af04ec8817aad3649c55b2afb044963"
+
+[toolchain]
+version = "2026.08-1"
+sha256 = "b766622e0338afac3cc1ce000f717231b2ea9902544e27ee973be79b79caa814"
+
+[linux]
+version = "6.18.33+"
+firmware = "12eeaa12865869b07db760f4bbb7507ec6f1976c"
+
+[archive]
+common_sha256 = "b71941d582f92eb2a26ad141fdad0efd26a84d46b569a1a8366845e9e2fb0461"

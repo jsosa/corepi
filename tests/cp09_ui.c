@@ -3,7 +3,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
-#include "hardware/cp09/controls.h"
+#include "../src/hardware/controls.h"
 static char lcd[12][21];
 static int occupied, events[48], pos;
 static const char address[]="bcrt1qabcdefghijklmnopqrstuvwxyz0123456789ab";
@@ -26,7 +26,7 @@ static int event(int hold) {
     if (events[pos]==HELD) assert(hold);
     return events[pos++];
 }
-#include "hardware/cp09/ui.h"
+#include "../src/ui/menu.h"
 #define SCRIPT(...) do { int seq[]={__VA_ARGS__}; pos=0; memset(events,0,sizeof events); memcpy(events,seq,sizeof seq); } while(0)
 int main(void) {
     struct button b={.previous=-1};

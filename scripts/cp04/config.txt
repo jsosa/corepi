@@ -1,7 +1,1 @@
-arm_64bit=0
-kernel=kernel.img
-device_tree=bcm2708-rpi-zero.dtb
-initramfs probe.gz followkernel
-enable_uart=1
-hdmi_force_hotplug=1
-disable_splash=1
+../../os/boot/config.txt

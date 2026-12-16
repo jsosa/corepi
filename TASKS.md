@@ -16,5 +16,6 @@ Single source of truth. No GitHub Projects or Issues required. Acceptance eviden
 | CP-10 | M3 | Done | [Host and ARM checks](docs/test-results/m3-cp10.md) and [Pi export and independent verification](tests/hardware/cp10-pi-zero-2026-12-16.md) passed. Merged in PR #9. |
 | CP-11 | M4 | Review | [Two clean builds matched byte for byte](docs/test-results/m4-cp11.md). Review the [independent verification instructions](docs/cp11-rebuild.md) and trust assumptions. |
 | CP-12 | M4 | Blocked | Await CP-11; human security review and release gate |
+| ALPHA-01 | Packaging | In progress | Version the regtest build, preserve CP-10 behavior and stage reproducible artifacts for offline signing. |
 
 M0 reviewed and accepted by the maintainer (PR #1, merge c27ee01).
