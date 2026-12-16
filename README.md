@@ -53,3 +53,7 @@ Optional `--tmp-root /dev/shm` uses RAM on Linux when sufficient space is availa
 [CP-09 controls and review](docs/cp09-interface.md) rotates the display for a left-hand joystick and requires physical confirmation for one disposable test transaction.
 
 [CP-10 transaction review](docs/cp10-policy.md) shows both recipients, verified wallet change, fee and debit before signing a pinned disposable transaction.
+
+## M4 release research
+
+[Rebuild and independently verify the CP-10 OS](docs/cp11-rebuild.md) using two clean ARMv6 builds and one local disposable policy. [Results and dependency hashes](docs/test-results/m4-cp11.md) cover the development image only. Use only disposable regtest data.

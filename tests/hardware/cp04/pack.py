@@ -27,7 +27,11 @@ def pack():
     task.add_argument("--cp09", action="store_true")
     task.add_argument("--cp08", action="store_true")
     task.add_argument("--cp07", action="store_true")
+    parser.add_argument("--fixture-dir", type=Path, help="Read the CP-10 test pair in place")
     args = parser.parse_args()
+    if args.fixture_dir is not None and not args.cp10:
+        parser.error("--fixture-dir requires --cp10")
+    fixture = args.fixture_dir or Path(".")
     sdk = Path("sdk/arm-buildroot-linux-gnueabihf/sysroot")
     for folder in ("proc", "dev", "lib", "run", "tmp"):
         entry(folder, stat.S_IFDIR | 0o755)
@@ -52,13 +56,13 @@ def pack():
         # The generated regtest policy differs between hosts. Authenticate
         # the common executable and library prefix independently.
         print("CP10" if args.cp10 else "CP09" if args.cp09 else "CP08", "common SHA256", hashlib.sha256(archive).hexdigest())
-        data = Path("policy.json").read_bytes()
+        data = (fixture / "policy.json").read_bytes()
         policy = json.loads(data)
         keys = {"wallet", "psbt", "inputs", "funding"}
         keys.update({"outputs", "change"} if args.cp10 else {"recipient"})
         if (set(policy) != keys
-                or policy["wallet"] != hashlib.sha256(Path("Card-B/wallet.dat").read_bytes()).hexdigest()
-                or policy["psbt"].encode("ascii") != Path("Card-B/input.psbt").read_bytes()):
+                or policy["wallet"] != hashlib.sha256((fixture / "Card-B/wallet.dat").read_bytes()).hexdigest()
+                or policy["psbt"].encode("ascii") != (fixture / "Card-B/input.psbt").read_bytes()):
             raise ValueError("CP08 fixture mismatch")
         entry("policy.json", stat.S_IFREG | 0o400, data)
     entry("TRAILER!!!", 0)

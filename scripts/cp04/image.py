@@ -1,6 +1,7 @@
 """Create a 128 MiB MBR image from a tested probe. Never open a block device."""
 import argparse
 import hashlib
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -51,9 +52,16 @@ def main():
         fat = Path(folder) / "boot.fat"
         with fat.open("xb") as partition:
             partition.truncate(SECTORS * 512)
-        subprocess.run(["mformat", "-i", fat, "-F", "-h", "64", "-s", "32",
-                        "-H", str(OFFSET), "-T", str(SECTORS), "-v", "COREPI", "::"], check=True)
-        subprocess.run(["mcopy", "-i", fat, *files, "::/"], check=True)
+        # Keep the CP-10 file payload unchanged. Fix FAT timestamps and both
+        # copies of the volume serial, which mformat otherwise randomizes.
+        env = os.environ.copy()
+        serial = []
+        if args.task == "cp10":
+            env.update(LC_ALL="C.UTF-8", TZ="UTC", SOURCE_DATE_EPOCH="1704067200")
+            serial = ["-N", "0x43503131"]
+        subprocess.run(["mformat", *serial, "-i", fat, "-F", "-h", "64", "-s", "32",
+                        "-H", str(OFFSET), "-T", str(SECTORS), "-v", "COREPI", "::"], check=True, env=env)
+        subprocess.run(["mcopy", "-i", fat, *files, "::/"], check=True, env=env)
         if shutil.which("fsck.fat"):
             subprocess.run(["fsck.fat", "-n", fat], check=True)
         elif shutil.which("fsck_msdos"):
