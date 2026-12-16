@@ -14,3 +14,11 @@ __pycache__/
 .cookie
 *.bak
 *.wallet
+
+# Local machine files and disposable provisioning data
+.DS_Store
+policy.json
+blocks.json
+review.txt
+probe.gz
+corepi.gz

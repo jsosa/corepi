@@ -2,9 +2,6 @@ name: ARM reproducibility
 on:
   workflow_call:
   workflow_dispatch:
-  push:
-    branches: [alpha-1, main]
-    paths: ['src/**', 'build/*.sh', 'config/**', '.github/workflows/build.yml']
 permissions:
   contents: read
 jobs:
