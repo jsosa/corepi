@@ -1,4 +1,4 @@
-// CP-08 only. Each boot archive pins a single disposable regtest fixture.
+// CP-08 and CP-09. Each boot archive pins a single disposable regtest fixture.
 #define _FILE_OFFSET_BITS 64
 #define CP08_REGTEST
 #include "../cp07/media.h"
@@ -10,6 +10,13 @@ extern int clean_start(void);
 extern const char *sign_case(const char *, char *, size_t);
 int isolation_ok(void) { isolated(); return 1; }
 int slot_empty(void) { return !present(); }
+
+#ifdef CP09
+#include "../cp09/interface.h"
+#define ID "CP09"
+#else
+#define ID "CP08"
+#endif
 
 static size_t load(const char *path, unsigned char *dest, size_t capacity) {
     int fd = open(path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK);
@@ -59,7 +66,10 @@ static void card(int exporting) {
 int main(void) {
     if (getpid() != 1) return 1;
     signal(SIGPIPE, SIG_IGN);
-    boot("CP08");
+    boot(ID);
+#ifdef CP09
+    open_keys();
+#endif
     require(!mount("sysfs", "/sys", "sysfs", MS_RDONLY|MS_NOEXEC|MS_NOSUID|MS_NODEV, NULL),
             "FAIL sysfs");
     protect_card();
@@ -67,21 +77,36 @@ int main(void) {
     long oom = metric("/proc/vmstat", "oom_kill ");
     start_core();
     require(clean_start() && missing("/run/input.dat"), "FAIL clean boot");
-    report("CP08 CLEAN BOOT\n");
+    report(ID " CLEAN BOOT\n");
     line(3, 0xffff, " REGTEST ONLY");
     line(4, 0xffff, " CLEAN BOOT WAL 0");
     remove_card("REMOVE BOOT SD", 0);
+#ifdef CP09
+    const char *stop=calibrate();
+    if (stop) finish(stop);
+#endif
     line(5, 0xffff, " 1 IMPORT PAIR");
     card(0);
     audit();
     require(slot_empty(), "FAIL slot");
+#ifdef CP09
+    page("CHECKING WALLET");
+    line(5,ORANGE," KEEP SLOT EMPTY");
+#else
     line(1, 0xffe0, " REGTEST SIGNING");
+#endif
     int fd = open("/run/input.dat", O_CREAT|O_EXCL|O_WRONLY|O_CLOEXEC, 0600);
     require(fd >= 0 && write(fd, wallet, size) == (ssize_t)size && !close(fd), "FAIL RAM copy");
     long long start = now_ms();
     const char *error = sign_case((char *)request, (char *)result, sizeof result);
     if (error) {
-        report("CP08 stage %.32s\n", error);
+#ifdef CP09
+        page("SESSION ENDED");
+        line(4,RED," %.19s",error);
+        line(6,WHITE," NO EXPORT");
+        line(8,MUTED," POWER OFF");
+#endif
+        report(ID " stage %.32s\n", error);
         line(9, 0xffff, "%.19s", error);
         finish("FAIL signing");
     }
@@ -92,10 +117,15 @@ int main(void) {
     long peak = metric(path, "VmHWM:");
     long avail = metric("/proc/meminfo", "MemAvailable:");
     require(peak > 0 && avail > 0, "FAIL memory");
-    report("CP08 SIGNED LOCKED UNLOADED\n");
+    report(ID " SIGNED LOCKED UNLOADED\n");
     long long total = now_ms()-start;
     report("Metrics stage_ms=%lld peak_kib=%ld avail_kib=%ld\n", total, peak, avail);
+#ifdef CP09
+    page("SIGNATURE READY");
+    line(5,WHITE," SESSION %lld MS",total);
+#else
     line(5, 0xffff, " SIGNED %lld MS", total);
+#endif
     line(6, 0xffff, " LOCKED UNLOADED");
     line(7, 0xffff, " PEAK %ld KIB", peak);
     line(8, 0xffff, " AVAIL %ld KIB", avail);

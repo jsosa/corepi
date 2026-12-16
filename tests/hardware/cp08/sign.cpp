@@ -30,6 +30,10 @@ extern "C" int clean_start() {
 }
 
 extern "C" int slot_empty();
+#ifdef CP09
+#include <string.h>
+#include "../cp09/unlock.hpp"
+#endif
 extern "C" const char* sign_case(const char* psbt, char* out, size_t capacity) {
     try {
         core.verify();
@@ -41,14 +45,19 @@ extern "C" const char* sign_case(const char* psbt, char* out, size_t capacity) {
               core.rpc("getaddressinfo",array({recipient}),"signer")["ismine"].isFalse(),"ownership");
         J tx=approve(core.rpc("decodepsbt",array({psbt})),policy["inputs"],funding,recipient,"49.99990000");
         J params=array({psbt,true,"ALL",true,true});
+#ifdef CP09
+        check(policy["inputs"].size()==1,"input count");
+        authorize(recipient);
+#else
         reject(core,"walletpassphrase",array({"wrong",10}),-14);
         locked(core);
         reject(core,"walletprocesspsbt",params,-13);
         check(slot_empty(),"slot changed");
         // Public test label only. No user passphrases are accepted.
         core.rpc("walletpassphrase",array({"CP08 disposable regtest only",10}),"signer");
+#endif
         J result;
-        try { result=core.rpc("walletprocesspsbt",params,"signer"); }
+        try { check(slot_empty(),"card present"); result=core.rpc("walletprocesspsbt",params,"signer"); }
         catch (...) { core.rpc("walletlock",array({}),"signer"); throw; }
         core.rpc("walletlock",array({}),"signer");
         locked(core);
@@ -62,7 +71,17 @@ extern "C" const char* sign_case(const char* psbt, char* out, size_t capacity) {
         encoded.copy(out,encoded.size());
         out[encoded.size()]=0;
         return nullptr;
-    } catch (const char* reason) { return reason; }
+    } catch (const char* reason) {
+#ifdef CP09
+        try {
+            core.rpc("walletlock",array({}),"signer");
+            locked(core);
+            core.rpc("unloadwallet",array({"signer",false}));
+            check(core.rpc("listwallets").empty(),"still loaded");
+        } catch (...) { return "STOPPING CORE"; }
+#endif
+        return reason;
+    }
       catch (const RpcError& err) { return err.method; }
       catch (...) { return "signer"; }
 }

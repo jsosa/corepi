@@ -10,6 +10,12 @@ from emulate import prepare, get, put, guest, digest
 boot, card = Path("boot.sd"), Path("test.sd")
 with boot.open("wb") as f:
     f.truncate(128 << 20)
+prefix = "CP09" if len(sys.argv)>1 else "CP08"
+if sys.argv[1:] == ["CP09"]:
+    for attempt in range(2):
+        if guest(prefix, [("FAIL LCD", None)], "no-panel", attempt):
+            sys.exit(0)
+    raise RuntimeError("no panel test")
 prepare(card, None)
 wallet = Path("../Card-B/wallet.dat").read_bytes()
 request = Path("../Card-B/input.psbt").read_bytes()
@@ -22,8 +28,8 @@ start = [("CLEAN BOOT", None), ("REMOVE BOOT SD", remove[1]), insert]
 
 
 def run(case, tail, callback=None):
-    if not guest("CP08", start + tail, case, 0, callback):
-        guest("CP08", start + tail, case, 1, callback)
+    if not guest(prefix, start + tail, case, 0, callback):
+        guest(prefix, start + tail, case, 1, callback)
     if digest(boot) != boot_hash:
         raise RuntimeError("boot changed")
 
@@ -53,7 +59,7 @@ changed = []
 
 
 def swap(row):
-    if row == "CP08 SIGNED LOCKED UNLOADED":
+    if row == prefix + " SIGNED LOCKED UNLOADED":
         put("wallet.dat", wallet[:-1] + bytes([wallet[-1] ^ 1]))
         changed.append(digest(card))
 
@@ -61,4 +67,4 @@ def swap(row):
 run("swap", [remove, ("SIGNED LOCKED UNLOADED", None), insert, ("FAIL wrong pair", None)], swap)
 if changed != [digest(card)]:
     raise RuntimeError("substituted wallet card changed")
-print("CP08 host checks OK")
+print(prefix, "host checks OK")

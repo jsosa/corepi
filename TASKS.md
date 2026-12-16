@@ -11,8 +11,8 @@ Single source of truth. No GitHub Projects or Issues required. Acceptance eviden
 | CP-05 | M1 | Done | [Physical signing passed for 1, 10 and 50 inputs](tests/hardware/cp05-pi-zero-2026-12-15.md). Merged by maintainer in PR #4. [Host and QEMU checks](docs/test-results/m1-cp05.md) passed. |
 | CP-06 | M2 | Done | [Physical removal and three RPCs passed](tests/hardware/cp06-pi-zero-2026-12-15.md). [QEMU passed](docs/test-results/m2-cp06.md). Maintainer merged PR #5. |
 | CP-07 | M2 | Done | [Physical FAT file test passed](tests/hardware/cp07-files-pi-zero-2026-12-15.md) after the [fixed-sector failure](tests/hardware/cp07-shared-failure.md). [Host and emulator checks passed](docs/test-results/m2-cp07-files.md). Maintainer merged PR #6. |
-| CP-08 | M2 | Review | [Host and QEMU checks passed](docs/test-results/m2-cp08.md). [Pi signing and independent verification passed](tests/hardware/cp08-pi-zero-2026-12-16.md). Cold boot passed. Awaiting human review in PR #7. |
-| CP-09 | M3 | Blocked | Await M2 approval. Rotate the LCD content 90° clockwise from CP-08, remap the left joystick and align prompts with KEY1, KEY2, KEY3 down the right. Include passphrase entry. |
+| CP-08 | M2 | Done | [Host and QEMU checks passed](docs/test-results/m2-cp08.md). [Pi signing and independent verification passed](tests/hardware/cp08-pi-zero-2026-12-16.md). Cold boot passed. Merged in PR #7. |
+| CP-09 | M3 | In progress | Rotate the LCD content 90° clockwise from CP-08, remap the left joystick and align prompts with KEY1, KEY2, KEY3 down the right. Include passphrase entry. |
 | CP-10 | M3 | Blocked | Await M2; review, policy and rejection tests |
 | CP-11 | M4 | Blocked | Await M3; independent reproducibility |
 | CP-12 | M4 | Blocked | Await M3; human security review and release gate |

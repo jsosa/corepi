@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Record CP-08 acceptance and add a rotated CP-09 regtest interface with joystick calibration, transaction review, masked test code entry and hold-to-sign.
 - Record CP-07 acceptance and add the CP-08 one-input regtest signing probe and independent host verifier. [ARM emulation passed](docs/test-results/m2-cp08.md), including rejection of an existing output, changed PSBT and swapped wallet. [Pi signing and independent verification passed](tests/hardware/cp08-pi-zero-2026-12-16.md). The post-signing cold boot reported zero wallets.
 - [CP-07 passed on the Pi Zero](tests/hardware/cp07-files-pi-zero-2026-12-15.md). After reinsertion the probe verified the synced CP07.OK receipt and both unchanged dummy inputs.
 - Replace the CP-07 raw sector test after a physical write-count failure. Card B now takes two files on a single FAT volume and exports a new CP07.OK receipt. [Six emulator cases passed](docs/test-results/m2-cp07-files.md).
