@@ -12,8 +12,8 @@ Single source of truth. No GitHub Projects or Issues required. Acceptance eviden
 | CP-06 | M2 | Done | [Physical removal and three RPCs passed](tests/hardware/cp06-pi-zero-2026-12-15.md). [QEMU passed](docs/test-results/m2-cp06.md). Maintainer merged PR #5. |
 | CP-07 | M2 | Done | [Physical FAT file test passed](tests/hardware/cp07-files-pi-zero-2026-12-15.md) after the [fixed-sector failure](tests/hardware/cp07-shared-failure.md). [Host and emulator checks passed](docs/test-results/m2-cp07-files.md). Maintainer merged PR #6. |
 | CP-08 | M2 | Done | [Host and QEMU checks passed](docs/test-results/m2-cp08.md). [Pi signing and independent verification passed](tests/hardware/cp08-pi-zero-2026-12-16.md). Cold boot passed. Merged in PR #7. |
-| CP-09 | M3 | In progress | Rotate the LCD content 90° clockwise from CP-08, remap the left joystick and align prompts with KEY1, KEY2, KEY3 down the right. Include passphrase entry. |
-| CP-10 | M3 | Blocked | Await M2; review, policy and rejection tests |
+| CP-09 | M3 | Hardware test | [Host and ARM tests passed](docs/test-results/m3-cp09.md). Verify [left joystick, rotated LCD, right buttons, review, cancellation, timeout, wrong code and signed export](docs/cp09-interface.md) on the Pi. |
+| CP-10 | M3 | Blocked | Await CP-09 review, review, policy and rejection tests |
 | CP-11 | M4 | Blocked | Await M3; independent reproducibility |
 | CP-12 | M4 | Blocked | Await M3; human security review and release gate |
 
