@@ -23,3 +23,12 @@ FAT updates metadata. Exclusive file creation prevents normal overwrites
 but cannot protect against corrupt filesystems, hostile controllers or
 power loss. Firmware and filesystem code process removable media before
 file validation. Never use real wallet media.
+
+CP-08 uses a public test passphrase. Assume anyone can spend the disposable
+regtest coins. Booting the probe and supplying its exact pair triggers
+automatic signing without interactive review. Never adapt this flow to
+user wallets. Card A pins the encrypted backup digest and transaction
+fixture. Core restores the backup in RAM and relocks and unloads before
+export. Unloading does not scrub RAM. Power off after testing. The same
+shared-volume risks apply when creating signed.psbt. Only the independent
+host test checks the final transaction against the generated chain.

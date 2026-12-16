@@ -45,3 +45,5 @@ Optional `--tmp-root /dev/shm` uses RAM on Linux when sufficient space is availa
 [CP-06 RAM boot](docs/cp06-ram.md) checks a wallet-disabled regtest node after removal of the disposable boot card. Wait for the removal prompt and leave the slot empty.
 
 [CP-07 two-card rehearsal](docs/cp07-rehearsal.md) tests repeated read-only imports of a public dummy file on one spare card. The [shared-card test](docs/cp07-shared.md) adds a synthetic export with the same two cards.
+
+[CP-08 disposable signing](docs/cp08-signing.md) uses the same FAT card with a locally generated encrypted regtest backup and unsigned PSBT. The probe signs only the pinned test pair automatically. The interactive interface follows in M3.
