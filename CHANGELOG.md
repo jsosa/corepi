@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The Pi Zero operator confirmed CP-09 cancellation, idle timeout, short-press protection and wrong-code recovery. The joystick was responsive and the recipient address was easy to read.
 - [CP-09 on Pi Zero](tests/hardware/cp09-pi-zero-2026-12-16.md) displayed upright text with the joystick on the left and reported a successful signed export and wallet unload. An independent Core node verified the transaction and 10,000 sat fee.
 - Record CP-08 acceptance and add a rotated CP-09 regtest interface with joystick calibration, transaction review, masked test code entry and hold-to-sign.
 - Record CP-07 acceptance and add the CP-08 one-input regtest signing probe and independent host verifier. [ARM emulation passed](docs/test-results/m2-cp08.md), including rejection of an existing output, changed PSBT and swapped wallet. [Pi signing and independent verification passed](tests/hardware/cp08-pi-zero-2026-12-16.md). The post-signing cold boot reported zero wallets.

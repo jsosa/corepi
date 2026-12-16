@@ -12,7 +12,7 @@ Single source of truth. No GitHub Projects or Issues required. Acceptance eviden
 | CP-06 | M2 | Done | [Physical removal and three RPCs passed](tests/hardware/cp06-pi-zero-2026-12-15.md). [QEMU passed](docs/test-results/m2-cp06.md). Maintainer merged PR #5. |
 | CP-07 | M2 | Done | [Physical FAT file test passed](tests/hardware/cp07-files-pi-zero-2026-12-15.md) after the [fixed-sector failure](tests/hardware/cp07-shared-failure.md). [Host and emulator checks passed](docs/test-results/m2-cp07-files.md). Maintainer merged PR #6. |
 | CP-08 | M2 | Done | [Host and QEMU checks passed](docs/test-results/m2-cp08.md). [Pi signing and independent verification passed](tests/hardware/cp08-pi-zero-2026-12-16.md). Cold boot passed. Merged in PR #7. |
-| CP-09 | M3 | Hardware test | [Host and ARM tests passed](docs/test-results/m3-cp09.md). [Pi display, export and independent verification passed](tests/hardware/cp09-pi-zero-2026-12-16.md). Complete [physical control checks](docs/cp09-interface.md). |
+| CP-09 | M3 | Review | [Host and ARM tests passed](docs/test-results/m3-cp09.md). [Pi controls, review, export and independent verification passed](tests/hardware/cp09-pi-zero-2026-12-16.md). Awaiting human review in PR #8. |
 | CP-10 | M3 | Blocked | After CP-09 review, test transaction policy and rejection cases. |
 | CP-11 | M4 | Blocked | Await M3; independent reproducibility |
 | CP-12 | M4 | Blocked | Await M3; human security review and release gate |
