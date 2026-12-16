@@ -10,8 +10,8 @@ Single source of truth. No GitHub Projects or Issues required. Acceptance eviden
 | CP-04 | M1 | Done | Merged by maintainer in PR #3.  [Physical Pi Zero v1.3 boot passed](tests/hardware/cp04-pi-zero-2026-12-15.md). Review with [build and emulator evidence](docs/test-results/m1-cp04.md). |
 | CP-05 | M1 | Done | [Physical signing passed for 1, 10 and 50 inputs](tests/hardware/cp05-pi-zero-2026-12-15.md). Merged by maintainer in PR #4. [Host and QEMU checks](docs/test-results/m1-cp05.md) passed. |
 | CP-06 | M2 | Done | [Physical removal and three RPCs passed](tests/hardware/cp06-pi-zero-2026-12-15.md). [QEMU passed](docs/test-results/m2-cp06.md). Maintainer merged PR #5. |
-| CP-07 | M2 | Review | [Physical FAT file test passed](tests/hardware/cp07-files-pi-zero-2026-12-15.md) after the [fixed-sector failure](tests/hardware/cp07-shared-failure.md). Review [host and emulator results](docs/test-results/m2-cp07-files.md) and shared-card writes in PR #6. |
-| CP-08 | M2 | Blocked | Await CP-07; hardware end-to-end and no persistence |
+| CP-07 | M2 | Done | [Physical FAT file test passed](tests/hardware/cp07-files-pi-zero-2026-12-15.md) after the [fixed-sector failure](tests/hardware/cp07-shared-failure.md). [Host and emulator checks passed](docs/test-results/m2-cp07-files.md). Maintainer merged PR #6. |
+| CP-08 | M2 | In progress | Verify disposable regtest signing, independent acceptance and fresh boot on two cards. |
 | CP-09 | M3 | Blocked | Await M2; LCD/buttons/passphrase interface |
 | CP-10 | M3 | Blocked | Await M2; review, policy and rejection tests |
 | CP-11 | M4 | Blocked | Await M3; independent reproducibility |

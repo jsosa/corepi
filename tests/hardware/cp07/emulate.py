@@ -61,6 +61,29 @@ def run(bad, attempt):
         events.extend([("REMOVE CARD B", "eject -f bootcard"), (f"round {i} OK", None)])
     if not bad:
         events.append(("PASS", None))
+    def on_event(row):
+        nonlocal before
+        if row == "CP07 round 1 OK" and bad == "substitution":
+            put("CP07.OK", b"x" * len(RECEIPT))
+            before = before[0], digest(test)
+
+    if not guest("CP07", events, bad, attempt, on_event):
+        return False
+    if digest(boot) != before[0] or (bad and digest(test) != before[1]):
+        raise RuntimeError("unexpected media change")
+    if not bad:
+        if (get("wallet.dat"), get("input.psbt"), get("CP07.OK"), get(".DS_Store")) != (
+                WALLET, REQUEST, RECEIPT, b"unrelated"):
+            raise RuntimeError("unexpected file content")
+        with test.open("rb") as f, Path("volume.fat").open("wb") as volume:
+            f.seek(1048576)
+            volume.write(f.read())
+        subprocess.run(["fsck.fat", "-n", "volume.fat"], check=True)
+    print("CP07 host checks OK")
+    return True
+
+
+def guest(prefix, events, bad, attempt, on_event=None):
     log = Path(f"serial-{bad}-{attempt}.log")
     cmd = ["qemu-system-arm", "-M", "raspi0", "-display", "none", "-serial", "file:" + str(log),
            "-monitor", "stdio", "-kernel", "kernel.img", "-dtb", "emulated.dtb",
@@ -84,17 +107,16 @@ def run(bad, attempt):
                 # Console and direct UART both report each event.
                 rows = []
                 for row in text.splitlines():
-                    if row.startswith("CP07 ") and not row.startswith("CP07 Linux"):
+                    if row.startswith(prefix + " ") and not row.startswith(prefix + " Linux"):
                         if not rows or rows[-1] != row:
                             rows.append(row)
                 for row in rows[seen:]:
                     print(row, flush=True)
                     expected, action = events[seen]
-                    if row != "CP07 " + expected:
+                    if row != prefix + " " + expected:
                         raise RuntimeError("expected " + expected)
-                    if row == "CP07 round 1 OK" and bad == "substitution":
-                        put("CP07.OK", b"x" * len(RECEIPT))
-                        before = before[0], digest(test)
+                    if on_event:
+                        on_event(row)
                     if action:
                         proc.stdin.write((action + "\n").encode())
                         proc.stdin.flush()
@@ -107,17 +129,6 @@ def run(bad, attempt):
         finally:
             proc.terminate()
             proc.wait(timeout=10)
-    if digest(boot) != before[0] or (bad and digest(test) != before[1]):
-        raise RuntimeError("unexpected media change")
-    if not bad:
-        if (get("wallet.dat"), get("input.psbt"), get("CP07.OK"), get(".DS_Store")) != (
-                WALLET, REQUEST, RECEIPT, b"unrelated"):
-            raise RuntimeError("unexpected file content")
-        with test.open("rb") as f, Path("volume.fat").open("wb") as volume:
-            f.seek(1048576)
-            volume.write(f.read())
-        subprocess.run(["fsck.fat", "-n", "volume.fat"], check=True)
-    print("CP07 host checks OK")
     return True
 
 

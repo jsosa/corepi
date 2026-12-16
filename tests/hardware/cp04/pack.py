@@ -22,6 +22,7 @@ def pack():
     parser = argparse.ArgumentParser()
     task = parser.add_mutually_exclusive_group()
     task.add_argument("--cp06", action="store_true")
+    task.add_argument("--cp08", action="store_true")
     task.add_argument("--cp07", action="store_true")
     args = parser.parse_args()
     sdk = Path("sdk/arm-buildroot-linux-gnueabihf/sysroot")
@@ -31,7 +32,10 @@ def pack():
         entry("media", stat.S_IFDIR | 0o700)
         entry("expected", stat.S_IFREG | 0o400, Path("Card-B/wallet.dat").read_bytes() +
               Path("Card-B/input.psbt").read_bytes())
-    if args.cp06 or args.cp07:
+    if args.cp08:
+        entry("media", stat.S_IFDIR | 0o700)
+        entry("policy.json", stat.S_IFREG | 0o400, Path("policy.json").read_bytes())
+    if args.cp06 or args.cp07 or args.cp08:
         entry("sys", stat.S_IFDIR | 0o755)
         for name in ("nls_iso8859-1.ko", "nls_utf8.ko"):
             entry("lib/" + name, stat.S_IFREG | 0o444, (Path("modules") / name).read_bytes())
