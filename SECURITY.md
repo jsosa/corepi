@@ -40,3 +40,14 @@ attempt after both review screens. Cancel and inactivity stop interactive
 review and entry before signing. They cannot reverse a submitted signature.
 Use only the physical artifact. The separate automated test program has
 simulated input and must never be installed on a device.
+
+CP-10 trusts Card A and the local regtest fixture generator. The generator
+checks two mature 50 BTC outputs with gettxout and pins their outpoints,
+funding address, expected outputs and exact PSBT. The Pi has no chain
+history to prove unspentness. It requires matching witness UTXOs, checks
+wallet ownership and internal change through Core, and calculates in
+integer satoshis. Only a single trusted change destination is allowed.
+A fee above 10,000 sat stops this fixture. That ceiling is specific to
+the test. An altered Card B normally fails the exact pair check before
+transaction decoding. A matching pair still needs review and a hold.
+An attacker who controls the boot card could replace code and policy.
