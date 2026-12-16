@@ -14,7 +14,7 @@ Single source of truth. No GitHub Projects or Issues required. Acceptance eviden
 | CP-08 | M2 | Done | [Host and QEMU checks passed](docs/test-results/m2-cp08.md). [Pi signing and independent verification passed](tests/hardware/cp08-pi-zero-2026-12-16.md). Cold boot passed. Merged in PR #7. |
 | CP-09 | M3 | Done | [Host and ARM tests passed](docs/test-results/m3-cp09.md). [Pi controls, review, export and independent verification passed](tests/hardware/cp09-pi-zero-2026-12-16.md). Merged in PR #8. |
 | CP-10 | M3 | Done | [Host and ARM checks](docs/test-results/m3-cp10.md) and [Pi export and independent verification](tests/hardware/cp10-pi-zero-2026-12-16.md) passed. Merged in PR #9. |
-| CP-11 | M4 | Review | [Two clean builds matched byte for byte](docs/test-results/m4-cp11.md). Review the [independent verification instructions](docs/cp11-rebuild.md) and trust assumptions. |
-| CP-12 | M4 | Blocked | Await CP-11; human security review and release gate |
+| CP-11 | M4 | Done | [Two clean builds matched byte for byte](docs/test-results/m4-cp11.md). Merged in PR #10. |
+| CP-12 | M4 | Blocked | [Handoff ready](docs/cp12-review.md). Independent reviewer and report pending. Track [open items](docs/cp12-threat-model.md) and [host recovery evidence](docs/test-results/m4-cp12.md). |
 
 M0 reviewed and accepted by the maintainer (PR #1, merge c27ee01).

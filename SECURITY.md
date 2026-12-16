@@ -6,6 +6,10 @@ Do not publish seed material, wallet files, passphrases, private descriptors, re
 
 Release gate: reproducible or independently verified builds, hardware tests, security review by a qualified independent human, recovery tests and resolution of critical findings. Never equate an AI review with an independent audit.
 
+## Review materials
+
+See the [threat model and unresolved risks](docs/cp12-threat-model.md), [review brief](docs/cp12-review.md) and [host recovery test record](docs/test-results/m4-cp12.md). Independent human review remains pending.
+
 ## Shared-card prototype
 
 The [two-card design](docs/decisions/0003-shared-card.md) exposes the
