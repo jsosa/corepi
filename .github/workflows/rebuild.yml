@@ -27,7 +27,12 @@ jobs:
           bash "$GITHUB_WORKSPACE/scripts/build-armv6.sh"
 
           sha256sum bitcoind bitcoin-cli > core.sha256
-          dpkg-query -W cmake ninja-build make qemu-user gcc g++ python3 > host.tsv
+          {
+            for tool in cmake ninja make qemu-arm gcc g++ python3; do
+              echo "$tool $(command -v "$tool")"
+              "$tool" --version
+            done
+          } > host.txt
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: core-${{ matrix.builder }}
@@ -37,4 +42,4 @@ jobs:
             ${{ runner.temp }}/cp03/bitcoind
             ${{ runner.temp }}/cp03/bitcoin-cli
             ${{ runner.temp }}/cp03/core.sha256
-            ${{ runner.temp }}/cp03/host.tsv
+            ${{ runner.temp }}/cp03/host.txt
