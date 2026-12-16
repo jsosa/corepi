@@ -1,0 +1,30 @@
+name: CP-11 physical frontend builds
+on:
+  workflow_dispatch:
+  push:
+    branches: [m4-reproducible]
+    paths: [scripts/cp11/init.sh, .github/workflows/rebuild-init.yml, tests/hardware/cp08/build.sh]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        builder: [a, b]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir "$RUNNER_TEMP/frontend"
+          cd "$RUNNER_TEMP/frontend"
+          bash "$GITHUB_WORKSPACE/scripts/cp11/init.sh"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: init-${{ matrix.builder }}
+          retention-days: 14
+          if-no-files-found: error
+          path: ${{ runner.temp }}/frontend/programs/init
