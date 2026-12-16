@@ -1,8 +1,9 @@
+#include "clear.h"
 extern "C" const char *approval(const char *, char *, int);
 
 struct Entry {
     char digits[5]{};
-    ~Entry() { explicit_bzero(digits,sizeof digits); }
+    ~Entry() { clear_entry(digits); }
 };
 
 static void authorize(const string& recipient) {

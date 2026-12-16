@@ -43,6 +43,15 @@ static void finish(const char *result) {
     if (!strcmp(result, "PASS")) {
         line(1, 0x07e0, " PASS  CORE STOPPED");
     } else {
+#ifdef CP09
+        if (!strcmp(result,"CANCELLED") || !strcmp(result,"TIMED OUT") ||
+            !strcmp(result,"WRONG CODE  LIMIT")) {
+            line(1, 0xffe0, " SESSION STOPPED");
+            line(11, 0xffe0, " %s", result);
+            report("%s %s\n",probe_id,result);
+            for (;;) pause();
+        }
+#endif
         line(1, 0xf800, " FAILED");
         line(11, 0xffe0, "%.20s", result);
     }

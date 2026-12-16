@@ -107,7 +107,12 @@ int main(void) {
         line(8,MUTED," POWER OFF");
 #endif
         report(ID " stage %.32s\n", error);
+#ifdef CP09
+        if (!strcmp(error,"CANCELLED") || !strcmp(error,"TIMED OUT") ||
+            !strcmp(error,"WRONG CODE  LIMIT")) finish(error);
+#else
         line(9, 0xffff, "%.19s", error);
+#endif
         finish("FAIL signing");
     }
     require(!unlink("/run/input.dat") && slot_empty(), "FAIL cleanup");

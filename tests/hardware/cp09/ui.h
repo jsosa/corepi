@@ -1,4 +1,5 @@
 // Single pinned CP-09 fixture. No transaction text or input is sent to serial.
+#include "clear.h"
 enum { WHITE=0xffff, ORANGE=0xfd00, MUTED=0x9d56, GREEN=0x67ef, RED=0xfa08 };
 static int directions[4];
 
@@ -54,7 +55,7 @@ static const char *review(const char *addr, char code[5], int retry) {
         strspn(addr,"abcdefghijklmnopqrstuvwxyz0123456789")!=44) return "ADDRESS FORMAT";
     int step=0, count=0, cursor=0;
     for (;;) {
-        explicit_bzero(code,5);
+        clear_entry(code);
         count=cursor=0;
         if (step==0) {
             page(retry ? "WRONG CODE  RETRY" : "RECIPIENT  1 OF 2");
@@ -109,7 +110,7 @@ static const char *review(const char *addr, char code[5], int retry) {
                     line(3,WHITE," TOTAL 50 BTC");
                     line(4,WHITE," FEE 10000 SAT");
                     line(6,ORANGE," HOLD KEY1 FOR 2S");
-                    line(7,MUTED," RELEASE TO ABORT");
+                    line(7,MUTED," SHORT TAP IGNORED");
                     line(10,MUTED," 2 REENTER CODE");
                     line(11,MUTED," 3 CANCEL");
                 }

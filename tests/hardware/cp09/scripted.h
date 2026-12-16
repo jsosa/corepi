@@ -8,5 +8,10 @@ static int event(int confirm) {
         NEXT,NEXT,CLICK,DOWN,CLICK,DOWN,CLICK,UP,UP,LEFT,CLICK,HELD
     };
     if (n>=sizeof inputs/sizeof *inputs || confirm!=(inputs[n]==HELD)) return FAULT;
-    return inputs[n++];
+    int raw=inputs[n++];
+    if (raw==HELD) raw=NEXT;
+    struct button b={0};
+    debounce(&b,0,50,confirm);
+    debounce(&b,raw,100,confirm);
+    return debounce(&b,raw,confirm ? 2100 : 160,confirm);
 }
