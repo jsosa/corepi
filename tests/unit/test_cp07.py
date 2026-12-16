@@ -9,7 +9,7 @@ import io
 
 class Files(unittest.TestCase):
     def setUp(self):
-        generator = Path(__file__).parent / "hardware/cp07/fixture.py"
+        generator = Path(__file__).parents[1] / "hardware/cp07/fixture.py"
         self.fixture = runpy.run_path(str(generator))
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

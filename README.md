@@ -1,6 +1,24 @@
-# corepi
+# CorePi
 
-Experimental offline Bitcoin Core signing appliance targeting Raspberry Pi Zero v1.3 (ARMv6, 512 MB RAM, no wireless hardware). **Development only. Regtest/test wallets only. Do not use real funds.** The [physical boot test](tests/hardware/cp04-pi-zero-2026-12-15.md) passed with wallets disabled. The [physical signing benchmark](tests/hardware/cp05-pi-zero-2026-12-15.md) passed with disposable regtest transactions. See TASKS.md for evidence and blockers.
+**v0.1.0-alpha.1 · Regtest development build · Unreleased**
+
+CorePi boots a minimal Linux environment on a Raspberry Pi Zero v1.3, loads Bitcoin Core into RAM and uses a Waveshare display and joystick for transaction review. **Use only disposable test data. Never use real wallets or funds.** This alpha is bound to one generated wallet and transaction per build.
+
+| I want to… | Start here |
+|---|---|
+| Understand Card A | [Architecture](docs/architecture.md) · [PID 1](src/main.c) · [Image assembly](build/package.sh) |
+| Build on Linux | [Prerequisites and make targets](docs/building.md) |
+| Try the prototype | [Installation](docs/installation.md) · [Controls and verification](docs/usage.md) |
+| Prepare a version | [Release runbook](docs/releases.md) · [Version](VERSION) · [Dependency pins](config/versions.toml) |
+| Review risks | [Security boundaries](docs/security.md) · [Security policy](SECURITY.md) |
+
+```sh
+make test       # Host checks only
+make all        # Build a local Card A image and matching disposable data
+make candidate  # Compare two clean builds and stage unsigned files locally
+```
+
+Generated files live under build-output/alpha. None of these targets writes a card, signs a release or publishes a GitHub Release.
 
 ## Goal
 Run unmodified upstream Bitcoin Core (`bitcoind`) in a minimal RAM-resident Linux environment. Use its native wallet encryption, key derivation, transaction handling and libsecp256k1 signing. A thin local RPC frontend handles user interaction, not cryptography. No BIP39 implementation, embit, libwally, libngu or Bouncy Castle in the signing stack.

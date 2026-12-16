@@ -1,7 +1,12 @@
 # Changelog
 
 ## Unreleased
-- Organize the active regtest application and versioned Card A build for 0.1.0-alpha.1.
+
+### 0.1.0-alpha.1
+- Move the signer to src/, the OS inputs to os/ and the versioned builders to build/. Preserve the pinned CP-10 regtest behavior and previous checkpoint entry points.
+- Package Card A with corepi.gz and its matching config.txt. [Rehearse two builds](docs/test-results/alpha-1.md) and [stage checksums for offline signing](docs/releases.md). No release published.
+
+### Earlier research
 - Record CP-10 acceptance and [two byte-identical CP-11 regtest images](docs/test-results/m4-cp11.md). Fix FAT serial, timestamps and locale for CP-10 packaging and add an independent image reader.
 - Record CP-09 acceptance and add CP-10 regtest review of two recipients, verified change, fees and wallet debit. [Host and ARM checks passed](docs/test-results/m3-cp10.md). [Pi export verified](tests/hardware/cp10-pi-zero-2026-12-16.md) with unchanged inputs and a 10,000 sat fee.
 - The Pi Zero operator confirmed CP-09 cancellation, idle timeout, short-press protection and wrong-code recovery. The joystick was responsive and the recipient address was easy to read.

@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-spec = importlib.util.spec_from_file_location("cp08", Path(__file__).parent / "hardware/cp08/fixture.py")
+spec = importlib.util.spec_from_file_location("cp08", Path(__file__).parents[1] / "hardware/cp08/fixture.py")
 fixture = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fixture)
 
