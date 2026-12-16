@@ -1,6 +1,6 @@
 // Synthetic decoded values only. QEMU separately exercises the same policy with Core.
-#include "hardware/cp05/rpc.hpp"
-#include "hardware/cp10/policy.hpp"
+#include "../src/bitcoin/rpc.hpp"
+#include "../src/security/policy.hpp"
 
 static J number(string s) { return J(J::VNUM,s); }
 static J with(J value,const string& key,const J& replacement) {

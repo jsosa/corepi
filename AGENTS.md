@@ -1,11 +1,24 @@
-# Instructions for Codex and contributors
+# Contributing to CorePi
 
-- Read README, ROADMAP, TASKS and SECURITY before editing. Work on one repository task per branch/PR; state acceptance criteria and scope first. Update TASKS.md (single status source) and CHANGELOG.md in each PR. Do not create or depend on GitHub Projects or Issues. Keep evidence in docs/test-results and tests/hardware; never claim physical tests were performed unless a human supplied the result.
-- Target Raspberry Pi Zero v1.3, ARMv6 hard-float, 512 MB RAM; actual available memory is lower. Prefer upstream Bitcoin Core without source modifications; pin source commit/tag and verify upstream release signatures. Document compiler, flags, dependencies, hashes and any deviations. No unsupported downgrade to make builds work.
-- Use native Core RPC and libsecp256k1 through Core, not bespoke crypto, seed/key derivation, wallet decryption, PSBT parsing or sighash implementation. No embit, libwally, libngu, Bouncy Castle. No secret extraction. Keep runtime minimal.
-- Regtest only for initial development; no mainnet wallets, real secrets, credentials or user wallet backups in repositories, CI, prompts, test logs or artifacts. Use deterministic public test fixtures only if clearly marked disposable.
-- RPC local-only with cookie authentication, no external bind or network; no passphrases in argv, env, history, logs or traces. No swap; wallet and data directory in RAM; never write to the boot card or modify wallet or input files. On shared FAT Card B allow only a new designated output after validation, with exclusive creation, sync, unmount and readback. Never auto-execute removable media. Wallet stays locked except brief approved signing window. Treat PSBT and SD input as untrusted.
-- Fail closed on malformed or unsupported transaction/policy, unverified change, missing UTXO info, ambiguous fees, or unexpected sighash. Review complete recipient addresses and amounts; do not trust coordinator change labels. Check signed PSBT matches approved transaction. Do not automatically broadcast.
-- Tests before merge: regtest success and negative cases, build and dependency manifest, memory metrics where relevant. Report exact commands and outcomes, distinguish CI/emulator/hardware, record blockers and untested assumptions. No automatic merge or release. Ask human to review security-sensitive changes.
+## Scope a change
 
-- Host regtest harness may use temporary disk directories with disposable wallets only; hardware runtime must use RAM, with no swap. Local authenticated loopback RPC is permitted, external networking is not. Never publish raw RPC logs.
+Read [README](README.md), [ROADMAP](ROADMAP.md), [SECURITY](SECURITY.md) and [VERSION](VERSION) first. State the target version, scope and acceptance criteria before editing. Keep one focused change per branch and pull request. Manage work in the repository without GitHub Issues or Projects.
+
+Use the roadmap for planned capabilities and the [changelog](CHANGELOG.md) for release changes. Update the affected guides and record user-visible, build and security changes under Unreleased. Bump VERSION only when preparing a version through the [release runbook](docs/releases.md). The [archive](docs/archive/README.md) is historical evidence. Preserve failures and leave the old task list frozen.
+
+## Protect the signing boundary
+
+- Target Raspberry Pi Zero v1.3, ARMv6 hard-float, 512 MB RAM with less available at runtime. Keep the runtime minimal. Pin unmodified upstream Bitcoin Core, verify upstream release signatures and record source revisions, licenses, compiler, flags, dependencies, hashes and deviations. Never downgrade to bypass build failures.
+- Use Bitcoin Core RPC and its libsecp256k1 for wallet operations and signing. Never implement custom cryptography, seed or key derivation, wallet decryption, PSBT parsing or sighash logic. No secret extraction, embit, libwally, libngu or Bouncy Castle.
+- Use disposable regtest fixtures only. Mark public test codes clearly. Keep real funds, wallet backups, credentials, private material, PSBT contents and raw RPC logs out of source control, prompts, CI output and published artifacts. Never put passphrases in argv, environment variables, history, logs or traces.
+- Keep RPC cookie-authenticated on loopback with external networking disabled. Disable swap. Keep wallet and data directories in RAM on the device. Only the host harness may use temporary disk directories for disposable data.
+- Keep Card A read-only. Never execute removable content. Treat Card B and PSBTs as untrusted. Import from read-only FAT, remove the card for signing and revalidate before export. Preserve both inputs. Exclusively create a new `signed.psbt`, sync, unmount and verify by read-only remount.
+- Preserve the alpha's exact fixture checks. Reject malformed or unsupported policies, missing UTXO data, unverified change, ambiguous fees and unexpected sighashes. Verify ownership through Core. Show all recipient addresses and amounts, change, fees and debit before physical approval. Keep the wallet locked outside the approved signing window. Relock and unload before export. Verify the signed transaction against the approved one. Never broadcast automatically.
+
+## Verify and review
+
+Run `make test` and relevant positive and negative regtest cases. Follow the [build guide](docs/building.md) for image changes. Check manifests, toolchain pins, reproducibility and memory use where relevant. Investigate mismatches before changing any pin.
+
+Report exact commands, outcomes, blockers and untested assumptions in the PR. Separate host, CI, emulator and hardware results. Only record physical results supplied by a human. Follow the [hardware evidence guide](tests/hardware/README.md).
+
+Require human review before merge and explicit review of security-sensitive changes. Never auto-merge, tag, sign or publish a release. Keep the independent human security review gate visible. An agent cannot satisfy it.

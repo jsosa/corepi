@@ -1,0 +1,6 @@
+[hardware]
+target = "pizero"
+board = "Raspberry Pi Zero v1.3"
+architecture = "armv6-eabihf"
+display = "waveshare13"
+network = "regtest"

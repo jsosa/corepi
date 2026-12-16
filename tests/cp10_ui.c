@@ -3,8 +3,8 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
-#include "hardware/cp09/controls.h"
-#include "hardware/cp10/review.h"
+#include "../src/hardware/controls.h"
+#include "../src/ui/review.h"
 
 static char lcd[12][21];
 static Review data={.amount={"12.34567890","80.99990000","6.65432110"},
@@ -36,7 +36,7 @@ static int event(int hold) {
     if (hold) assert(pos==14 && strstr(lcd[3],data.debit));
     return seq[pos++];
 }
-#include "hardware/cp09/ui.h"
+#include "../src/ui/menu.h"
 int main(void) {
     (void)debounce;
     for (int i=0;i<3;i++) memset(data.address[i],'a'+i,44);

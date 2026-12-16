@@ -1,0 +1,23 @@
+name: Validate tagged alpha for offline signing
+on: workflow_dispatch
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require the matching version tag on reviewed main history
+        run: |
+          test "$GITHUB_REF" = "refs/tags/v$(cat VERSION)"
+          git merge-base --is-ancestor HEAD origin/main
+          cd build && python3 -c 'import candidate; candidate.revision(True)'
+  validate:
+    needs: preflight
+    uses: ./.github/workflows/reproducibility.yml
+    with:
+      tagged: true

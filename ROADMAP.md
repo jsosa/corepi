@@ -1,20 +1,26 @@
-# Roadmap
+# CorePi roadmap
 
-This file defines milestone acceptance criteria. Current task statuses and blockers are exclusively in [TASKS.md](TASKS.md). IDs are repository-local identifiers, not GitHub issue numbers.
+**v0.1.0-alpha.1 is in review and unreleased.** It supports one generated regtest wallet and transaction per build on the Raspberry Pi Zero v1.3. Use disposable data only. The [changelog](CHANGELOG.md) records changes and [VERSION](VERSION) identifies the current build.
 
-| ID | Milestone | Task | Acceptance evidence |
-|---|---|---|---|
-| CP-01 | M0 Feasibility | Pin supported Core release; inspect ARMv6 build requirements and dependencies | Verified source, documented toolchain and feasibility blockers |
-| CP-02 | M0 Feasibility | Host regtest offline RPC harness | Encrypted disposable wallet restored, signed PSBT verified by separate node, wrong passphrase and locked wallet reject |
-| CP-03 | M1 ARMv6 | Build stripped headless bitcoind and CLI | Build log, hashes, binary sizes, ELF architecture/ABI checks, dependencies; emulator smoke test if available |
-| CP-04 | M1 ARMv6 | Boot minimal Linux on real Raspberry Pi Zero v1.3 | Boot log, kernel/OS version, MemTotal, startup and peak memory, no swap, no non-loopback network |
-| CP-05 | M1 ARMv6 | Benchmark native wallet signing on hardware | Restore/unlock timings, 1/10/50-input regtest signing, peak RSS and MemAvailable, no OOM |
-| CP-06 | M2 RAM / SD | RAM-resident OS including modules and runtime libraries | No boot-card mounts or open dependencies; safe unmount/removal; RPC still works |
-| CP-07 | M2 RAM / SD | Single-slot hot-swap | Two cards per [ADR 0003](docs/decisions/0003-shared-card.md). Repeat import, export and reinsertion with public test data. Keep boot A read-only. Read Card B inputs on a read-only FAT mount. Create only the intended new file and verify it and both inputs after sync, unmount and reinsertion. Real regtest wallet and PSBT handling remains CP-08. |
-| CP-08 | M2 RAM / SD | End-to-end hardware signing | Encrypted wallet restored into RAM, unsigned PSBT imported, signed PSBT verified independently, lock/unload and power-cycle tests |
-| CP-09 | M3 UI | LCD/buttons/passphrase interface | No secret logs, complete readable review, explicit approval, cancellation, wrong passphrase and timeout handling |
-| CP-10 | M3 UI | Transaction review and negative tests | Independently verify change and fees, reject malformed/missing data/unexpected policy, compare signed to approved transaction |
-| CP-11 | M4 Release research | Reproducible OS build and independent verification | Two clean builds, matching or explained differing hashes, dependency manifest and instructions |
-| CP-12 | M4 Release research | Threat model and independent human security review | Documented risks and review results; unresolved findings tracked; no production-safety claim |
+## Current alpha
 
-M0 comes first. Do not begin UI or mainnet use before the hardware feasibility gates. Do not proceed past a milestone until its acceptance evidence is reviewed.
+Trace the Card A image from [source](docs/architecture.md) to [local staging](docs/releases.md). Two clean builds must match with identical tools and provisioning inputs. Keep the existing transaction restrictions, physical review and host verification intact.
+
+[Build evidence](docs/archive/test-results/alpha-1.md) is available. Before tagging, confirm the new boot filename and configuration on the Pi, complete a physical signing run, verify the export on the host and obtain maintainer approval.
+
+## Proposed releases
+
+These are capability targets. Each release depends on review of the previous step. All development remains on disposable regtest data.
+
+| Version | Capability | Acceptance |
+|---|---|---|
+| v0.1.0-alpha.2 | Reusable Card A | Boot the same verified image across independently generated test sessions. Reject mismatched or unsupported inputs before signing. |
+| v0.2.0 | Wallet and PSBT import | Load supported encrypted descriptor backups and PSBTs from a single FAT32 Card B into RAM. Reject ambiguous files and preserve both originals. |
+| v0.3.0 | Interactive signing | Replace the public fixture code with on-device passphrase entry. Review every recipient, change output, fee and debit. Verify cancellation, timeout, lock and unload. |
+| v0.4.0 | More script types | Document supported scripts and verify each with successful and rejected transactions. Reject unknown scripts. |
+| v0.5.0 | Security hardening | Test hostile media, interrupted sessions and recovery. Independently reproduce the build and resolve security findings. |
+| v1.0.0 | Stable release | Require a qualified independent human review of the release scope, resolution of critical findings, verified builds, hardware and recovery evidence, and explicit maintainer approval. |
+
+The [independent review handoff](https://github.com/jsosa/corepi/pull/11) is open. No reviewer or report is in place. Reassess the [security boundaries](docs/security.md) before relaxing any fixture restriction. No milestone alone authorizes real funds or publication.
+
+[Prototype milestones and test records](docs/archive/README.md)

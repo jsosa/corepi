@@ -1,6 +1,7 @@
 name: Pi Zero policy regtest
 on:
   workflow_dispatch:
+  workflow_call:
   push:
     branches: [m3-policy]
     paths: ['tests/cp10*', 'tests/hardware/cp10/**', 'tests/cp09_ui.c', 'tests/hardware/cp09/**', 'tests/hardware/cp08/**', 'tests/hardware/cp05/**', 'tests/m0_regtest.py', 'tests/hardware/cp07/**', 'tests/hardware/cp06/**', 'tests/hardware/cp04/**', '.github/workflows/pi-policy.yml']

@@ -1,0 +1,51 @@
+name: Regtest image comparison
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      tagged:
+        type: boolean
+        default: false
+  push:
+    branches: [alpha-1, main]
+    paths: ['src/**', 'os/**', 'build/**', 'config/**', 'VERSION', 'Makefile', '.github/workflows/reproducibility.yml', '.github/workflows/build.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  binaries:
+    uses: ./.github/workflows/build.yml
+  regtest:
+    uses: ./.github/workflows/pi-policy.yml
+  compare:
+    needs: [binaries, regtest]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends mtools dosfstools libarchive-tools
+      - name: Retrieve both physical builds from this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in a b; do
+            gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n "physical-$i" -D "$RUNNER_TEMP/$i"
+          done
+      - name: Build two images for one temporary regtest fixture
+        env:
+          TARGET: ${{ inputs.tagged && 'release' || 'candidate' }}
+        run: |
+          make "$TARGET" PROGRAMS_A="$RUNNER_TEMP/a" PROGRAMS_B="$RUNNER_TEMP/b"
+          mkdir evidence
+          cp "build-output/alpha/$TARGET/"{SHA256SUMS,build-manifest.json} evidence/
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: unsigned-regtest-evidence
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14

@@ -1,13 +1,1 @@
-267f111f8c8f80a5ea35070980dcd4d38675cdafb245716b35d98700a161858e  programs/bitcoind
-64558749568b172bf37a0c6a66ee2254d34c58689e1cf6a26e83a5c19e5b0eed  programs/bitcoin-cli
-53b564d9afbd3377b5a1d45c8d2a87869be46601cc0f634105ceb56d681fcb8c  programs/init
-d7d04860f38597d394fa986fd771d12272e17b106633e030d3f80968a0d54000  modules/nls_iso8859-1.ko
-7bc0c5b781ca3b000a896cd9e2ffc7983e1a6ac008e669922483480833f3515a  modules/nls_utf8.ko
-63faf2fd1f94bb5c373fc91602e527acd43fb06bfb6c4d56c019e4c036988b51  sdk/arm-buildroot-linux-gnueabihf/sysroot/lib/ld-linux-armhf.so.3
-3fc3d9644a3fe3e0e6a72ab78a80d7bd9e17c62ce858c3323e28ad80b030decd  sdk/arm-buildroot-linux-gnueabihf/sysroot/lib/libatomic.so.1
-5350af6b9cb167aeab6c2784499a2990923bc59480d9653b11ba26dd10b4f1d7  sdk/arm-buildroot-linux-gnueabihf/sysroot/lib/libc.so.6
-68170fbcf2fc97ed2a1699a684b27b94e5e94c6711d4e50cc2b66c7911b1e901  sdk/arm-buildroot-linux-gnueabihf/sysroot/lib/libgcc_s.so.1
-1ae8012dada656fc04d6cf5e2be81dd3f1999c570cc6219319b193048483a0e6  sdk/arm-buildroot-linux-gnueabihf/sysroot/lib/libm.so.6
-11ded0dbf7199891d998f265f77060962ca10db84768e1d9a2f6544ac4c20fa6  sdk/arm-buildroot-linux-gnueabihf/sysroot/usr/lib/libstdc++.so.6
-a582865738f806837c25c84dc89f8b4c1b7a79f4487970ef18a2c317a3bdcb2a  waveshare13/cmdline.txt
-5897a6af657c8abe9defd45f7d2b879ec28441726675f590f72ed3410bbd34b5  waveshare13/config.txt
+../../config/runtime.sha256
