@@ -1,4 +1,4 @@
-# Security policy (draft)
+# Security policy
 
 Experimental software only. Do not use real funds. The air gap does not prevent malicious signature exfiltration, compromised builds, malicious PSBTs or SD/filesystem attacks. A trusted upstream library does not secure calling code or the OS.
 
@@ -8,7 +8,7 @@ Release gate: reproducible or independently verified builds, hardware tests, sec
 
 ## Shared-card prototype
 
-The [two-card design](docs/decisions/0003-shared-card.md) exposes the
+The [two-card design](docs/archive/milestones/decisions/0003-shared-card.md) exposes the
 encrypted backup to any computer that handles Card B. Bitcoin Core
 [protects private keys but leaves public keys and transaction metadata visible](https://github.com/bitcoin/bitcoin/blob/v32.1/doc/managing-wallets.md#wallet-passphrase).
 A copied backup permits offline passphrase guesses. An attacker can also
@@ -16,32 +16,15 @@ replace files or the entire filesystem. Keep an independent backup offline, use 
 unique passphrase and never enter it on the coordinator. Treat filesystem
 metadata, file contents and any identifiers on B as untrusted.
 
-The CP-07 probe accepts only the two exact public placeholders.
-Both inputs are read on a read-only mount and checked again before
-creating a new receipt. The whole volume is writable during that step.
-FAT updates metadata. Exclusive file creation prevents normal overwrites
-but cannot protect against corrupt filesystems, hostile controllers or
-power loss. Firmware and filesystem code process removable media before
-file validation. Never use real wallet media.
+Card B is writable as a whole during export. FAT metadata changes even with exclusive file creation. Revalidation cannot prevent filesystem attacks, malicious controllers or power loss. Firmware and filesystem drivers process media before validation.
 
-CP-08 uses a public test passphrase. Assume anyone can spend the disposable
-regtest coins. Booting the probe and supplying its exact pair triggers
-automatic signing without interactive review. Never adapt this flow to
-user wallets. Card A pins the encrypted backup digest and transaction
-fixture. Core restores the backup in RAM and relocks and unloads before
-export. Unloading does not scrub RAM. Power off after testing. The same
-shared-volume risks apply when creating signed.psbt. Only the independent
-host test checks the final transaction against the generated chain.
+## Alpha signing limits
 
-CP-09 uses a four-digit public regtest fixture only. The UI masks entered
-digits and clears its entry buffer. Cursor movements remain visible and
-RPC and Core may retain copies in RAM. The two-second hold authorizes one
-attempt after both review screens. Cancel and inactivity stop interactive
-review and entry before signing. They cannot reverse a submitted signature.
-Use only the physical artifact. The separate automated test program has
-simulated input and must never be installed on a device.
+Use only the physical build. Automated test binaries simulate input and must never be installed on hardware. The four-digit code is public. Anyone with the fixture can spend its test coins. Masking digits leaves cursor movement visible. Core and RPC may retain data in RAM after wallet unload. Power off after each test.
 
-CP-10 trusts Card A and the local regtest fixture generator. The generator
+Review every output before holding KEY1 for two seconds. Cancellation and inactivity can stop review or code entry. They cannot reverse a submitted signature. Verify the signed transaction independently on the host.
+
+The alpha trusts Card A and the local regtest fixture generator. The generator
 checks two mature 50 BTC outputs with gettxout and pins their outpoints,
 funding address, expected outputs and exact PSBT. The Pi has no chain
 history to prove unspentness. It requires matching witness UTXOs, checks

@@ -1,3 +1,5 @@
-# Hardware evidence
+# Hardware tests
 
-Copy [the hardware test template](../../docs/hardware-test.md) for each physical run. Include date, board revision, build hash, measured memory and pass/fail/not-run. [CP-04 on a Pi Zero v1.3](cp04-pi-zero-2026-12-15.md) passed the wallet-disabled boot test. [CP-05](cp05-pi-zero-2026-12-15.md) passed all three regtest signing cases. Do not commit wallet backups, PSBTs or secret-bearing logs.
+This directory contains the test programs and fixture tools. Follow the alpha [installation](../../docs/installation.md) and [usage](../../docs/usage.md) guides for a physical run.
+
+Use the [hardware report template](../../docs/archive/milestones/hardware-test.md). Record the version, commit, board revision, image hash, measurements and outcomes in the PR. Preserve sanitized records alongside the [previous hardware results](../../docs/archive/test-results/hardware/). Never include wallet files, PSBTs or secret-bearing logs.

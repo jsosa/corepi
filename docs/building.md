@@ -1,6 +1,6 @@
 # Building CorePi v0.1.0-alpha.1
 
-Use a clean Git checkout on Ubuntu 24.04 x86-64 with Python 3.11+, Git, Bash and GNU Make. Review [upstream input authentication](test-results/m0-32.1.md) and [build assumptions](test-results/m4-cp11.md) first. The host generates disposable regtest data using isolated loopback RPC and temporary disk. Do not supply a real wallet. No step below writes to removable media.
+Use a clean Git checkout on Ubuntu 24.04 x86-64 with Python 3.11+, Git, Bash and GNU Make. Review [upstream input authentication](archive/test-results/m0-32.1.md) and [build assumptions](archive/test-results/m4-cp11.md) first. The host generates disposable regtest data using isolated loopback RPC and temporary disk. Do not supply a real wallet. No step below writes to removable media.
 
 ```sh
 sudo apt-get update

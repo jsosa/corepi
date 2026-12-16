@@ -4,8 +4,8 @@
 
 ## Prepare a version
 
-1. Create a branch for the change. Update [VERSION](../VERSION) with the next alpha version, without the leading v. This pipeline accepts only X.Y.Z-alpha.N with N starting at 1. Update [the changelog](../CHANGELOG.md) and [task tracker](../TASKS.md).
-2. For dependency changes update [versions.toml](../config/versions.toml) only after authenticating upstream inputs. Review [hardware.toml](../config/hardware.toml), [firmware](../os/firmware.sha256), [NLS modules](../os/modules.sha256), [runtime](../config/runtime.sha256) and [alpha boot](../config/boot.sha256) pins. The runtime file retains the original CP-10 boot configuration for legacy builds. The alpha substitutes boot.sha256 for its config.txt. Check changes to Core's version guards and supported platform in source.
+1. Create a branch for the change. Update [VERSION](../VERSION) with the next alpha version, without the leading v. This pipeline accepts only X.Y.Z-alpha.N with N starting at 1. Update [the changelog](../CHANGELOG.md) and check the release scope against the [roadmap](../ROADMAP.md).
+2. For dependency changes update [versions.toml](../config/versions.toml) only after authenticating upstream inputs. Review [hardware.toml](../config/hardware.toml), [firmware](../os/firmware.sha256), [NLS modules](../os/modules.sha256), [runtime](../config/runtime.sha256) and [alpha boot](../config/boot.sha256) pins. The runtime file retains the original probe boot configuration for legacy builds. The alpha substitutes boot.sha256 for its config.txt. Check changes to Core's version guards and supported platform in source.
 3. Build on clean runners. When code changes a binary, first compare independent outputs, investigate differences and have a human review any new pin. Do the same for the common initramfs digest. Do not simply copy a failed job's hashes.
 4. Run [make candidate](building.md) on a clean commit. Review code, provenance, checksums, emulator coverage, applicable hardware tests and unresolved security items. Obtain maintainer approval before merging or tagging.
 
