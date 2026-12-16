@@ -4,7 +4,13 @@ static int event(int confirm) {
     static unsigned n;
     static const int inputs[]={
         RIGHT,LEFT,UP,DOWN,
+#ifdef CP10
+        NEXT,NEXT,
+#endif
         NEXT,NEXT,CLICK,CLICK,CLICK,CLICK,HELD,
+#ifdef CP10
+        NEXT,NEXT,
+#endif
         NEXT,NEXT,CLICK,DOWN,CLICK,DOWN,CLICK,UP,UP,LEFT,CLICK,HELD
     };
     if (n>=sizeof inputs/sizeof *inputs || confirm!=(inputs[n]==HELD)) return FAULT;

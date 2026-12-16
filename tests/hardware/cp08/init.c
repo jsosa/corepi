@@ -13,7 +13,11 @@ int slot_empty(void) { return !present(); }
 
 #ifdef CP09
 #include "../cp09/interface.h"
+#ifdef CP10
+#define ID "CP10"
+#else
 #define ID "CP09"
+#endif
 #else
 #define ID "CP08"
 #endif

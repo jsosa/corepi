@@ -10,8 +10,8 @@ from emulate import prepare, get, put, guest, digest
 boot, card = Path("boot.sd"), Path("test.sd")
 with boot.open("wb") as f:
     f.truncate(128 << 20)
-prefix = "CP09" if len(sys.argv)>1 else "CP08"
-if sys.argv[1:] == ["CP09"]:
+prefix = sys.argv[1].split("_")[0] if len(sys.argv)>1 else "CP08"
+if sys.argv[1:] in (["CP09"], ["CP10"]):
     for attempt in range(2):
         if guest(prefix, [("FAIL LCD", None)], "no-panel", attempt):
             sys.exit(0)

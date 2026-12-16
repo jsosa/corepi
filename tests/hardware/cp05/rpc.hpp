@@ -178,12 +178,12 @@ struct Node {
     throw "negative test";
 }
 
-static void locked(const Node& signer) {
+[[maybe_unused]] static void locked(const Node& signer) {
     J info=signer.rpc("getwalletinfo",array({}),"signer");
     check(info["private_keys_enabled"].isTrue() && info["unlocked_until"].getInt<int>()==0,"lock state");
 }
 
-static J approve(const J& decoded, const J& inputs, const string& funding,
+[[maybe_unused]] static J approve(const J& decoded, const J& inputs, const string& funding,
                  const string& recipient, const string& amount) {
     const J& tx=decoded["tx"];
     check(decoded["psbt_version"].getInt<int>()==0 && tx["vin"].size()==inputs.size() &&

@@ -23,6 +23,7 @@ def pack():
     parser = argparse.ArgumentParser()
     task = parser.add_mutually_exclusive_group()
     task.add_argument("--cp06", action="store_true")
+    task.add_argument("--cp10", action="store_true")
     task.add_argument("--cp09", action="store_true")
     task.add_argument("--cp08", action="store_true")
     task.add_argument("--cp07", action="store_true")
@@ -34,9 +35,9 @@ def pack():
         entry("media", stat.S_IFDIR | 0o700)
         entry("expected", stat.S_IFREG | 0o400, Path("Card-B/wallet.dat").read_bytes() +
               Path("Card-B/input.psbt").read_bytes())
-    if args.cp08 or args.cp09:
+    if args.cp08 or args.cp09 or args.cp10:
         entry("media", stat.S_IFDIR | 0o700)
-    if args.cp06 or args.cp07 or args.cp08 or args.cp09:
+    if args.cp06 or args.cp07 or args.cp08 or args.cp09 or args.cp10:
         entry("sys", stat.S_IFDIR | 0o755)
         for name in ("nls_iso8859-1.ko", "nls_utf8.ko"):
             entry("lib/" + name, stat.S_IFREG | 0o444, (Path("modules") / name).read_bytes())
@@ -47,13 +48,15 @@ def pack():
                  "libgcc_s.so.1", "libm.so.6", "libstdc++.so.6"):
         folder = "usr/lib" if name == "libstdc++.so.6" else "lib"
         entry("lib/" + name, stat.S_IFREG | 0o755, (sdk / folder / name).read_bytes())
-    if args.cp08 or args.cp09:
+    if args.cp08 or args.cp09 or args.cp10:
         # The generated regtest policy differs between hosts. Authenticate
         # the common executable and library prefix independently.
-        print("CP09" if args.cp09 else "CP08", "common SHA256", hashlib.sha256(archive).hexdigest())
+        print("CP10" if args.cp10 else "CP09" if args.cp09 else "CP08", "common SHA256", hashlib.sha256(archive).hexdigest())
         data = Path("policy.json").read_bytes()
         policy = json.loads(data)
-        if (set(policy) != {"wallet", "psbt", "inputs", "funding", "recipient"}
+        keys = {"wallet", "psbt", "inputs", "funding"}
+        keys.update({"outputs", "change"} if args.cp10 else {"recipient"})
+        if (set(policy) != keys
                 or policy["wallet"] != hashlib.sha256(Path("Card-B/wallet.dat").read_bytes()).hexdigest()
                 or policy["psbt"].encode("ascii") != Path("Card-B/input.psbt").read_bytes()):
             raise ValueError("CP08 fixture mismatch")

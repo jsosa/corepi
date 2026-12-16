@@ -14,9 +14,10 @@ tar xf bitcoin-32.1-x86_64-linux-gnu.tar.gz -C host --strip-components=1 bitcoin
 tool=sdk/bin/arm-buildroot-linux-gnueabihf
 flags=(-Wall -Wextra -Werror -Os -march=armv6 -marm -mfpu=vfp -mfloat-abi=hard -fstack-protector-strong -fPIE)
 fixture="$here/fixture.py"
-if [[ ${1:-cp08} == cp09 ]]; then
+if [[ ${1:-cp08} == cp09 || ${1:-cp08} == cp10 ]]; then
     flags+=(-DCP09)
-    fixture="$here/../cp09/prepare.py"
+    fixture="$here/../$1/prepare.py"
+    if [[ $1 == cp10 ]]; then flags+=(-DCP10); fi
 fi
 cpp=(-std=c++20 -isystem source/src -isystem source/src/univalue/include)
 "$tool-gcc" "${flags[@]}" -c "$here/init.c" -o init.o
@@ -28,7 +29,7 @@ cpp=(-std=c++20 -isystem source/src -isystem source/src/univalue/include)
     source/src/univalue/lib/*.cpp -o programs/init
 "$tool-readelf" -Ad programs/init | grep -E 'NEEDED|Tag_CPU_arch:|Tag_ABI_VFP_args:'
 python3 "$fixture" --bitcoind host/bin/bitcoind
-if [[ ${1:-cp08} == cp09 ]]; then
+if [[ ${1:-cp08} == cp09 || ${1:-cp08} == cp10 ]]; then
     # Never put scripted input inside the uploaded programs directory.
     "$tool-gcc" "${flags[@]}" -DCP09_TEST -c "$here/init.c" -o scripted.o
     "$tool-g++" "${flags[@]}" "${cpp[@]}" -DDISABLE_OPTIMIZED_SHA256 -Wno-unused-parameter \

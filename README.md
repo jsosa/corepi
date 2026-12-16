@@ -51,3 +51,5 @@ Optional `--tmp-root /dev/shm` uses RAM on Linux when sufficient space is availa
 ## M3 interactive regtest
 
 [CP-09 controls and review](docs/cp09-interface.md) rotates the display for a left-hand joystick and requires physical confirmation for one disposable test transaction.
+
+[CP-10 transaction review](docs/cp10-policy.md) shows both recipients, verified wallet change, fee and debit before signing a pinned disposable transaction.

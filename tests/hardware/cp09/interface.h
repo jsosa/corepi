@@ -14,7 +14,11 @@ static int usable(void) {
 #endif
 }
 
+#ifdef CP10
+const char *approval(const Review *addr, char *code, int retry) {
+#else
 const char *approval(const char *addr, char *code, int retry) {
+#endif
     const char *stop=review(addr,code,retry);
     if (!stop && !usable()) stop="CHECK DEVICE";
     return stop;

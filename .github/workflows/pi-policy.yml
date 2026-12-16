@@ -1,0 +1,55 @@
+name: Pi Zero policy regtest
+on:
+  workflow_dispatch:
+  push:
+    branches: [m3-policy]
+    paths: ['tests/cp10*', 'tests/hardware/cp10/**', 'tests/cp09_ui.c', 'tests/hardware/cp09/**', 'tests/hardware/cp08/**', 'tests/hardware/cp05/**', 'tests/m0_regtest.py', 'tests/hardware/cp07/**', 'tests/hardware/cp06/**', 'tests/hardware/cp04/**', '.github/workflows/pi-policy.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Exercise interface and hold guard
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror tests/cp09_ui.c -o "$RUNNER_TEMP/ui"
+          "$RUNNER_TEMP/ui"
+          cc -std=c11 -Wall -Wextra -Werror tests/cp10_ui.c -o "$RUNNER_TEMP/ui10"
+          "$RUNNER_TEMP/ui10"
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ninja-build qemu-user qemu-system-arm device-tree-compiler mtools dosfstools
+      - name: Retrieve previous Core executables for hash verification if still retained
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/probe"
+          cd "$RUNNER_TEMP/probe"
+          gh run download 49768203859 -R jsosa/corepi -n cp09-test-executables -D previous || echo "Using source build"
+      - name: Assemble isolated disposable regtest probe
+        run: |
+          cd "$RUNNER_TEMP/probe"
+          bash "$GITHUB_WORKSPACE/tests/hardware/cp06/assemble.sh" cp10
+      - name: Exercise decoded policy and rejection cases
+        run: |
+          cd "$RUNNER_TEMP/probe"
+          g++ -std=c++20 -Wall -Wextra -Werror -Isource/src/univalue/include \
+            "$GITHUB_WORKSPACE/tests/cp10_policy.cpp" source/src/univalue/lib/*.cpp -o check
+          ./check
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: cp10-test-executables
+          path: ${{ runner.temp }}/probe/programs/
+          retention-days: 7
+      - name: Boot with QEMU
+        run: |
+          cd "$RUNNER_TEMP/probe"
+          bash "$GITHUB_WORKSPACE/tests/hardware/cp04/emulate.sh" CP10
+          cp scripted-init programs/init
+          python3 "$GITHUB_WORKSPACE/tests/hardware/cp04/pack.py" --cp10
+          bash "$GITHUB_WORKSPACE/tests/hardware/cp04/emulate.sh" CP10_SCRIPT

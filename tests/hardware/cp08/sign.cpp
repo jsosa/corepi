@@ -31,6 +31,9 @@ extern "C" int clean_start() {
 
 extern "C" int slot_empty();
 #ifdef CP09
+#ifdef CP10
+#include "../cp10/policy.hpp"
+#endif
 #include <string.h>
 #include "../cp09/unlock.hpp"
 #endif
@@ -40,12 +43,21 @@ extern "C" const char* sign_case(const char* psbt, char* out, size_t capacity) {
         check(slot_empty(),"card present");
         core.rpc("restorewallet",array({"signer","/run/input.dat",false}));
         locked(core);
+#ifdef CP10
+        const J decoded=core.rpc("decodepsbt",array({psbt}));
+        const Review data=inspect_tx(decoded,policy,[](const string& address) {
+            return core.rpc("getaddressinfo",array({address}),"signer");
+        });
+#else
         const string funding=policy["funding"].get_str(), recipient=policy["recipient"].get_str();
         check(core.rpc("getaddressinfo",array({funding}),"signer")["ismine"].isTrue() &&
               core.rpc("getaddressinfo",array({recipient}),"signer")["ismine"].isFalse(),"ownership");
         J tx=approve(core.rpc("decodepsbt",array({psbt})),policy["inputs"],funding,recipient,"49.99990000");
+#endif
         J params=array({psbt,true,"ALL",true,true});
-#ifdef CP09
+#ifdef CP10
+        authorize(data);
+#elif defined(CP09)
         check(policy["inputs"].size()==1,"input count");
         authorize(recipient);
 #else
@@ -61,8 +73,13 @@ extern "C" const char* sign_case(const char* psbt, char* out, size_t capacity) {
         catch (...) { core.rpc("walletlock",array({}),"signer"); throw; }
         core.rpc("walletlock",array({}),"signer");
         locked(core);
+#ifdef CP10
+        check(result["complete"].isTrue(),"incomplete");
+        compare_signed(decoded,core.rpc("decodepsbt",array({result["psbt"]})));
+#else
         check(result["complete"].isTrue() &&
               core.rpc("decodepsbt",array({result["psbt"]}))["tx"].write()==tx.write(),"signed tx");
+#endif
         core.rpc("unloadwallet",array({"signer",false}));
         check(core.rpc("listwallets").empty() && slot_empty(),"unload or slot");
         core.verify();

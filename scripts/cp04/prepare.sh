@@ -9,7 +9,7 @@ expected=${2:?Specify CI newc SHA-256 or CP08 common SHA-256}
 task=cp04
 for option in "${@:3}"; do
     case "$option" in
-        --cp05|--cp06|--cp07|--cp08|--cp09)
+        --cp05|--cp06|--cp07|--cp08|--cp09|--cp10)
             [[ "$task" == cp04 ]] || exit 1
             task=${option#--} ;;
         --waveshare13) ;;
@@ -33,7 +33,7 @@ sysroot="${archive%.tar.xz}/arm-buildroot-linux-gnueabihf/sysroot"
 tar xf "$archive" -C sdk --strip-components 1 \
     "$sysroot"/lib/{ld-linux-armhf.so.3,libatomic.so.1,libatomic.so.1.2.0,libc.so.6,libgcc_s.so.1,libm.so.6} \
     "$sysroot"/usr/lib/{libstdc++.so.6,libstdc++.so.6.0.34}
-if [[ "$task" == cp06 || "$task" == cp07 || "$task" == cp08 || "$task" == cp09 ]]; then
+if [[ "$task" == cp06 || "$task" == cp07 || "$task" == cp08 || "$task" == cp09 || "$task" == cp10 ]]; then
     if [[ "$task" == cp07 ]]; then
         python3 "$probe/../cp07/fixture.py"
     fi
@@ -42,8 +42,8 @@ if [[ "$task" == cp06 || "$task" == cp07 || "$task" == cp08 || "$task" == cp09 ]
 else
     python3 "$probe/pack.py"
 fi
-if [[ "$task" == cp08 || "$task" == cp09 ]]; then
-    actual=$(awk '/^CP0[89] common SHA256 /{print $4}' archive.txt)
+if [[ "$task" == cp08 || "$task" == cp09 || "$task" == cp10 ]]; then
+    actual=$(awk '/^CP(0[89]|10) common SHA256 /{print $4}' archive.txt)
     [[ $(gzip -dc boot/probe.gz | shasum -a 256 | awk '{print $1}') == "$(awk '/^Uncompressed newc SHA256 /{print $4}' archive.txt)" ]] || exit 1
 else
     actual=$(gzip -dc boot/probe.gz | shasum -a 256 | awk '{print $1}')
