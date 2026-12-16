@@ -57,3 +57,5 @@ Optional `--tmp-root /dev/shm` uses RAM on Linux when sufficient space is availa
 ## M4 release research
 
 [Rebuild and independently verify the CP-10 OS](docs/cp11-rebuild.md) using two clean ARMv6 builds and one local disposable policy. [Results and dependency hashes](docs/test-results/m4-cp11.md) cover the development image only. Use only disposable regtest data.
+
+[Independent review brief](docs/cp12-review.md) includes the [threat model](docs/cp12-threat-model.md) and [disposable recovery drill](docs/test-results/m4-cp12.md). Independent review remains pending.
