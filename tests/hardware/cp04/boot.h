@@ -138,7 +138,12 @@ static long long start_core(void) {
     if (node < 0) finish("FAIL fork");
     if (!node) {
         silence();
-        execl("/bitcoind", "bitcoind", "-regtest", "-datadir=/run", "-disablewallet",
+        execl("/bitcoind", "bitcoind", "-regtest", "-datadir=/run",
+#ifdef CP08_REGTEST
+              "-walletbroadcast=0", "-keypool=20",
+#else
+              "-disablewallet",
+#endif
               "-server=1", "-rpcbind=127.0.0.1", "-rpcallowip=127.0.0.1",
               "-networkactive=0", "-listen=0", "-dnsseed=0", "-discover=0",
               "-maxconnections=0", "-dbcache=16", "-maxmempool=5", "-par=1",

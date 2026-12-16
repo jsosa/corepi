@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+here=$(dirname "$(realpath "$0")")
+for name in bitcoin-32.1.tar.gz bitcoin-32.1-x86_64-linux-gnu.tar.gz; do
+    curl -fsSLO --retry 3 --proto '=https' "https://bitcoincore.org/bin/bitcoin-core-32.1/$name"
+done
+sha256sum -c <<'SUMS'
+a5f2f61e32cf7f790641c9ec306a3c88ca7b5a556946956b1f35ffd7e27813f9  bitcoin-32.1.tar.gz
+61545c17c3120fb7412f896d248b11993af04ec8817aad3649c55b2afb044963  bitcoin-32.1-x86_64-linux-gnu.tar.gz
+SUMS
+mkdir source host
+tar xf bitcoin-32.1.tar.gz -C source --strip-components=1
+tar xf bitcoin-32.1-x86_64-linux-gnu.tar.gz -C host --strip-components=1 bitcoin-32.1/bin/bitcoind
+tool=sdk/bin/arm-buildroot-linux-gnueabihf
+flags=(-Wall -Wextra -Werror -Os -march=armv6 -marm -mfpu=vfp -mfloat-abi=hard -fstack-protector-strong -fPIE)
+cpp=(-std=c++20 -isystem source/src -isystem source/src/univalue/include)
+"$tool-gcc" "${flags[@]}" -c "$here/init.c" -o init.o
+"$tool-gcc" "${flags[@]}" -fsyntax-only "$here/../cp07/init.c"
+"$tool-g++" "${flags[@]}" "${cpp[@]}" -fsyntax-only "$here/../cp05/benchmark.cpp"
+"$tool-g++" "${flags[@]}" "${cpp[@]}" -c "$here/sign.cpp" -o sign.o
+"$tool-g++" "${flags[@]}" "${cpp[@]}" -DDISABLE_OPTIMIZED_SHA256 -Wno-unused-parameter \
+    -pie -Wl,-z,relro,-z,now -s init.o sign.o source/src/crypto/sha256.cpp \
+    source/src/univalue/lib/*.cpp -o programs/init
+"$tool-readelf" -Ad programs/init | grep -E 'NEEDED|Tag_CPU_arch:|Tag_ABI_VFP_args:'
+python3 "$here/fixture.py" --bitcoind host/bin/bitcoind
