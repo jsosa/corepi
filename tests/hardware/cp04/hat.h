@@ -55,6 +55,9 @@ static const uint8_t glyphs[91][5] = {
     ['.']={0,96,96,0,0}, ['-']={8,8,8,8,8}, ['+']={8,8,62,8,8}
 };
 
+#ifdef CP09
+#include "../cp09/display.h"
+#else
 static void line(unsigned row, unsigned color, const char *format, ...) {
     if (panel < 0 || row >= 12) return;
     char text[21] = {0};
@@ -79,6 +82,8 @@ static void line(unsigned row, unsigned color, const char *format, ...) {
     }
     pins(RESET_N | LIGHT | CS);
 }
+
+#endif
 
 static void start_hat(const char *title) {
     char args[4096];

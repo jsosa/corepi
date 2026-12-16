@@ -172,7 +172,7 @@ struct Node {
     }
 };
 
-static void reject(const Node& signer,const char* method,J params,int code) {
+[[maybe_unused]] static void reject(const Node& signer,const char* method,J params,int code) {
     try { signer.rpc(method,params,"signer"); }
     catch (const RpcError& err) { if (err.code==code) return; throw; }
     throw "negative test";

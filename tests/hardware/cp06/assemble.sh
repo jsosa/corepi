@@ -2,7 +2,7 @@
 set -euo pipefail
 here=$(dirname "$(realpath "$0")")
 task=${1:-cp06}
-[[ $task == cp06 || $task == cp07 || $task == cp08 ]] || exit 1
+[[ $task == cp06 || $task == cp07 || $task == cp08 || $task == cp09 ]] || exit 1
 mkdir programs
 if [[ -f previous/bitcoind && -f previous/bitcoin-cli ]]; then
     archive=armv6-eabihf--glibc--stable-2026.08-1.tar.xz
@@ -26,8 +26,8 @@ bash "$here/modules.sh"
 cc=sdk/bin/arm-buildroot-linux-gnueabihf-gcc
 flags=(-Wall -Wextra -Werror -Os -s -march=armv6 -marm -mfpu=vfp -mfloat-abi=hard -fstack-protector-strong -fPIE -pie -Wl,-z,relro,-z,now)
 "$cc" "${flags[@]}" "$here/../cp04/init.c" -o cp04-init
-if [[ $task == cp08 ]]; then
-    bash "$here/../cp08/build.sh"
+if [[ $task == cp08 || $task == cp09 ]]; then
+    bash "$here/../cp08/build.sh" "$task"
 else
     "$cc" "${flags[@]}" "$here/../$task/init.c" -o programs/init
 fi

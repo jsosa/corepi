@@ -47,3 +47,7 @@ Optional `--tmp-root /dev/shm` uses RAM on Linux when sufficient space is availa
 [CP-07 two-card rehearsal](docs/cp07-rehearsal.md) tests repeated read-only imports of a public dummy file on one spare card. The [shared-card test](docs/cp07-shared.md) adds a synthetic export with the same two cards.
 
 [CP-08 disposable signing](docs/cp08-signing.md) uses the same FAT card with a locally generated encrypted regtest backup and unsigned PSBT. The probe signs only the pinned test pair automatically. The interactive interface follows in M3.
+
+## M3 interactive regtest
+
+[CP-09 controls and review](docs/cp09-interface.md) rotates the display for a left-hand joystick and requires physical confirmation for one disposable test transaction.

@@ -32,3 +32,11 @@ fixture. Core restores the backup in RAM and relocks and unloads before
 export. Unloading does not scrub RAM. Power off after testing. The same
 shared-volume risks apply when creating signed.psbt. Only the independent
 host test checks the final transaction against the generated chain.
+
+CP-09 uses a four-digit public regtest fixture only. The UI masks entered
+digits and clears its entry buffer. Cursor movements remain visible and
+RPC and Core may retain copies in RAM. The two-second hold authorizes one
+attempt after both review screens. Cancel and inactivity stop interactive
+review and entry before signing. They cannot reverse a submitted signature.
+Use only the physical artifact. The separate automated test program has
+simulated input and must never be installed on a device.

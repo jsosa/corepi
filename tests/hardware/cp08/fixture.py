@@ -20,12 +20,12 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def prepare(binary, tmp):
+def prepare(binary, tmp, label=LABEL):
     card = Path("Card-B").resolve()
     card.mkdir(mode=0o700)
     backup = card / "wallet.dat"
     with Node(binary, tmp / "creator") as core:
-        core.rpc("createwallet", {"wallet_name": "origin", "passphrase": LABEL,
+        core.rpc("createwallet", {"wallet_name": "origin", "passphrase": label,
                                   "load_on_startup": False})
         funding = core.rpc("getnewaddress", ["", "bech32"], "origin")
         core.rpc("backupwallet", [str(backup)], "origin")
@@ -51,7 +51,7 @@ def prepare(binary, tmp):
                        recipient=dest), f)
     with open("blocks.json", "x") as f:
         json.dump(blocks, f)
-    print("PASS CP08 isolated fixture, encrypted backup, 101 blocks, PSBT v0")
+    print("PASS isolated fixture, encrypted backup, 101 blocks, PSBT v0")
 
 
 def read_signed(path):
